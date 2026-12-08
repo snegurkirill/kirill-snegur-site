@@ -304,19 +304,18 @@ a { color: inherit; }
 }
 
 /* --- режим фильтра ------------------------------------------------------- */
-/* Гроздь логотипов включённых компаний и два белых регулятора внизу: левый
-   крутит значения, правый — группу параметров. Раскладку считает filter.js
-   от размеров колонки, здесь только вид. */
+/* Гроздь логотипов и два вложенных регулятора. Раскладку считает filter.js. */
 
 .fm {
   --fm-top: #faf7ec;
   --fm-mid: #e4e9f1;
   --fm-low: #c8d6f3;
   --fm-bot: #93b3f8;
-  --fm-dial: #fff;
-  --fm-off: #a3aab5;
+  --fm-dial: rgba(255, 255, 255, .48);
+  --fm-off: #555f70;
   position: fixed;
   inset: 0;
+  overflow: clip;
   z-index: 8;
   display: flex;
   justify-content: center;
@@ -326,7 +325,7 @@ a { color: inherit; }
   cursor: pointer;
 }
 .fm.is-on { opacity: 1; }
-.fm__col { position: relative; width: 100%; max-width: 460px; height: 100%; overflow: hidden; }
+.fm__col { position: relative; width: 100%; max-width: 460px; height: 100%; overflow: clip; }
 .fm__head {
   position: absolute;
   left: 0; right: 0;
@@ -386,10 +385,16 @@ a { color: inherit; }
   cursor: pointer;
 }
 .fm-dial span small { font-size: 12px; color: var(--ink-muted); }
-.fm-dial--values span { text-align: left; white-space: nowrap; font-size: 15px; overflow: hidden; text-overflow: ellipsis; }
+.fm-dial--values span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  text-align: center;
+  font-size: 13px;
+}
 .fm-dial--values span small { margin-left: 6px; }
-.fm-dial--values span.is-empty { color: var(--fm-off); }
-.fm-dial--groups span { color: var(--fm-off); text-align: right; }
+.fm-dial--values span:not(.is-sel), .fm-dial--values span.is-empty { color: var(--fm-off); }
+.fm-dial--groups span { color: var(--fm-off); text-align: left; text-wrap: balance; }
 .fm-dial span.is-sel { color: var(--ink-strong); font-weight: 600; }
 .fm-dial--groups span.has-pick::before {
   content: "";
@@ -403,7 +408,7 @@ a { color: inherit; }
   transform: translateY(-1px);
 }
 @media (min-width: 900px) {
-  .fm__col { max-width: none; overflow: visible; }
+  .fm__col { max-width: none; }
 }
 @media (prefers-reduced-motion: reduce) {
   .fm, .fm-logo { transition: none; }

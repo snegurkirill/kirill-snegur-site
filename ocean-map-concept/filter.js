@@ -1,12 +1,10 @@
 /* Ocean showcase — режим фильтра.
 
    Открывается кнопкой «все компании». Сверху название и число компаний,
-   в центре — гроздь логотипов тех, что проходят фильтр, внизу два белых
-   регулятора: левый выбирает группу (категории, технологии, отрасли
-   применения), правый крутит её значения («Все», НИИ, Финансы…).
-   Значение под указателем (точка круга, обращённая к середине экрана) —
-   выбранное. Нажатие вне регуляторов возвращает к колесу; нажатие на логотип —
-   к этой организации.
+   в центре — гроздь логотипов, внизу — вложенные регуляторы. Внутренний
+   выбирает группу параметров, внешний — её значение. Выбранные подписи
+   находятся на горизонтали центров. Нажатие вне регуляторов возвращает
+   к колесу, нажатие на логотип — к организации.
 
    Состояние фильтра живёт в app.js (OS.filter): здесь только вид и жесты. */
 (function () {
@@ -71,16 +69,13 @@
 
   /* --- регуляторы ---------------------------------------------------------- */
 
-  // side: 'left' — круг слева, указатель смотрит вправо, подписи прижаты
-  // к правому краю круга; 'right' — зеркально.
-  function Dial(el, side, onPick) {
-    this.el = el; this.side = side; this.onPick = onPick;
-    this.items = []; this.pos = 0; this.sel = 0; this.R = 100; this.anim = null;
+  function Dial(el, onPick) {
+    this.el = el; this.onPick = onPick;
+    this.items = []; this.pos = 0; this.sel = 0; this.anim = null;
     this.bind();
   }
-  Dial.prototype.GAP = 31;           // шаг между подписями по дуге, px
-  Dial.prototype.INSET = 14;         // отступ подписи от края круга, px
-  Dial.prototype.MAXA = 64;          // дальше этого угла подписи не видны, °
+  Dial.prototype.GAP = 32;          // шаг между подписями по дуге, px
+  Dial.prototype.MAXA = Math.PI / 3;
 
   Dial.prototype.setItems = function (items, sel) {
     this.items = items;
@@ -90,10 +85,11 @@
       var sp = document.createElement('span');
       sp.setAttribute('role', 'option');
       sp.dataset.i = i;
+      sp.title = it.name;
       if (it.count != null) {
         var sm = document.createElement('small'); sm.textContent = it.count;
-        if (self.side === 'left') { sp.appendChild(sm); sp.appendChild(document.createTextNode(it.name)); }
-        else { sp.appendChild(document.createTextNode(it.name)); sp.appendChild(sm); }
+        sp.appendChild(document.createTextNode(it.name));
+        sp.appendChild(sm);
       } else sp.textContent = it.name;
       if (it.empty) sp.classList.add('is-empty');
       it.span = sp;
@@ -102,37 +98,46 @@
     this.sel = this.pos = Math.max(0, Math.min(items.length - 1, sel || 0));
     this.render();
   };
-  // cx, cy — центр круга в колонке шириной W; подписи не выходят за край колонки
-  // full — круг виден целиком (широкий экран): подписи держатся внутри круга
-  Dial.prototype.place = function (cx, cy, R, W, full) {
-    this.R = R; this.cx = cx; this.W = W; this.full = !!full;
+  Dial.prototype.place = function (circle, stageInset, inner) {
+    this.circle = circle;
+    this.stageInset = stageInset;
+    this.inner = inner;
     var st = this.el.style;
-    st.width = st.height = 2 * R + 'px';
-    st.left = (cx - R) + 'px';
-    st.top = (cy - R) + 'px';
+    st.width = st.height = 2 * circle.r + 'px';
+    st.right = (circle.x - circle.r) + 'px';
+    st.top = (circle.y - circle.r) + 'px';
     this.render();
   };
   Dial.prototype.render = function () {
-    var R = this.R, rr = R - this.INSET, step = this.GAP / rr * 180 / Math.PI, self = this;
-    var cur = Math.round(this.pos);
+    var circle = this.circle;
+    if (!circle) return;
+    var R = circle.r, inner = this.inner, self = this;
+    var track = R * (inner ? .68 : .82);
+    var cur = Math.max(0, Math.min(this.items.length - 1, Math.round(this.pos)));
     this.items.forEach(function (it, i) {
-      var a = (i - self.pos) * step;                      // + вверх по дуге
-      var sp = it.span, vis = Math.abs(a) < self.MAXA;
-      sp.style.visibility = vis ? 'visible' : 'hidden';
-      if (!vis) return;
-      var t = a * Math.PI / 180;
-      var dx = rr * Math.cos(t), y = R - rr * Math.sin(t);
-      if (self.side === 'left') { sp.style.right = (R - dx) + 'px'; sp.style.left = 'auto'; }
-      else { sp.style.left = (R - dx) + 'px'; sp.style.right = 'auto'; }
-      sp.style.top = y + 'px';
-      var anchor = self.side === 'left' ? self.cx + dx : self.cx - dx;
-      var room = self.full
-        ? (self.side === 'left' ? anchor - (self.cx - R) - 16 : (self.cx + R) - anchor - 16)
-        : (self.side === 'left' ? anchor - 4 : self.W - anchor - 12);
-      sp.style.maxWidth = Math.max(60, room) + 'px';
-      sp.style.opacity = (1 - Math.pow(Math.abs(a) / self.MAXA, 2) * .85).toFixed(2);
+      var angle = (i - self.pos) * self.GAP / track;
+      var sp = it.span, visible = Math.abs(angle) < self.MAXA;
       sp.classList.toggle('is-sel', i === cur);
       sp.setAttribute('aria-selected', i === cur ? 'true' : 'false');
+      sp.style.visibility = visible ? 'visible' : 'hidden';
+      if (!visible) return;
+
+      var dy = track * Math.sin(angle), y = circle.y - dy;
+      // Оставляем место под высоту текста по обе стороны от его середины.
+      var edge = Math.abs(dy) + (inner ? 9 : 16);
+      var far = circle.x + Math.sqrt(Math.max(0, R * R - edge * edge)) - 10;
+      var near = self.stageInset + 8;
+      if (inner) {
+        // Левая половина внешнего круга остаётся доступной вокруг внутреннего.
+        var innerEdgeY = Math.max(0, Math.abs(y - inner.y) - 9);
+        if (innerEdgeY < inner.r) near = Math.max(near, inner.x + Math.sqrt(inner.r * inner.r - innerEdgeY * innerEdgeY) + 8);
+      } else {
+        far = Math.min(far, circle.x + track * Math.cos(angle));
+      }
+      sp.style.right = (near - circle.x + R) + 'px';
+      sp.style.width = Math.max(0, far - near) + 'px';
+      sp.style.top = (R - dy) + 'px';
+      sp.style.opacity = (1 - Math.pow(Math.abs(angle) / self.MAXA, 2) * .55).toFixed(2);
     });
     if (cur !== this.sel) { this.sel = cur; this.onPick(cur); }
   };
@@ -153,6 +158,7 @@
   Dial.prototype.bind = function () {
     var self = this, el = this.el, drag = null, wheelT = null;
     el.addEventListener('pointerdown', function (e) {
+      clearTimeout(wheelT);
       self.stop();
       drag = { y: e.clientY, pos: self.pos, moved: 0, target: e.target };
       el.setPointerCapture(e.pointerId);
@@ -220,13 +226,13 @@
     values.setItems(items, sel);
   }
 
-  var values = new Dial($('#dial-values'), 'right', function (i) {
+  var values = new Dial($('#dial-values'), function (i) {
     var g = groups[gi], it = values.items[i];
     if (!it || F.pick[g.id] === it.id) return;
     F.set(g.id, it.id);
     head(); placeCloud(); markGroups();
   });
-  var groupDial = new Dial($('#dial-groups'), 'left', function (i) {
+  var groupDial = new Dial($('#dial-groups'), function (i) {
     if (i === gi) return;
     gi = i;
     loadValues();
@@ -257,25 +263,23 @@
 
   function layoutDials() {
     if (!box) return;
-    groupDial.place(box.lx, box.cy, box.R, box.W, box.full);
-    values.place(box.rx, box.cy, box.R, box.W, box.full);
+    groupDial.place(box.inner, box.stageInset);
+    values.place(box.outer, box.stageInset, box.inner);
     markGroups();
   }
 
   function layout() {
     var W = col.clientWidth, H = col.clientHeight;
-    // Телефон: круги уходят за края экрана, как в макете. Широкий экран:
-    // круги целиком, рядом друг с другом.
-    var full = window.innerWidth >= 900;
-    var R = full ? Math.min(H * .22, (W - 96) / 4, 210) : Math.min(W * .35, H * .2, 190);
-    var cy = H - R - (full ? 36 : Math.max(28, H * .05));
-    var gap = full ? 28 : Math.max(10, W * .03);
+    var stage = Math.min(W, 520), stageInset = (W - stage) / 2;
+    // Координаты центров регуляторов отсчитываются от правого края.
+    var R = Math.min(stage * .49, H * .27);
+    var y = H - Math.min(H * .095, R * .46);
+    var outer = { x: stageInset + R * .35, y: y, r: R };
+    var inner = { x: outer.x - R * .08, y: y, r: R * .53 };
     var headB = $('#fm-head').getBoundingClientRect().bottom - col.getBoundingClientRect().top;
-    var top = headB + 14, bottom = cy - R - 14;
+    var top = headB + 14, bottom = y - R - 14;
     box = {
-      W: W, R: R, cy: cy, full: full,
-      lx: W / 2 - gap / 2 - R,
-      rx: W / 2 + gap / 2 + R,
+      stageInset: stageInset, outer: outer, inner: inner,
       cloud: { x: W / 2, y: (top + bottom) / 2, r: Math.max(40, Math.min(W * .4, (bottom - top) / 2)), max: Math.min(72, W * .17) }
     };
     layoutDials();
