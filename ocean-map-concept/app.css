@@ -494,6 +494,15 @@ body:has(.fm[open]) .os-card {
     --fm-offset: translateX(36px);
   }
   .fm__groups, .fm__options { --bubble-size: min(29cqi, 150px); }
+  .fm__footer {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    grid-template-areas: "count back reset";
+    reading-flow: grid-rows;
+  }
+  .fm__footer .fm__count { grid-area: count; margin-left: 0; min-width: 0; }
+  .fm__footer .fm__back { grid-area: back; margin-left: 0; }
+  .fm__footer .os-filter-reset { grid-area: reset; text-align: center; }
   .os-sheet {
     left: auto; top: 0; width: 440px; max-height: none;
     border-radius: 20px 0 0 20px;
