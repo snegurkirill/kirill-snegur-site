@@ -1,14 +1,16 @@
 /* Панель фильтра: обзор групп и параметры одной группы.
    Совпадения и счётчики вычисляет OS.filter в app.js. */
 (function () {
-  var F = window.OS.filter;
+  var OS = window.OS, F = OS.filter;
   var $ = function (s) { return document.querySelector(s); };
   var dialog = $('#fm'), trigger = $('#all'), body = $('#fm-body'), title = $('#fm-title');
+  var panel = dialog.querySelector('.fm__panel');
   var overview = $('#fm-groups'), active = $('#fm-active'), options = $('#fm-options');
   var back = $('#fm-back'), reset = $('#fm-reset'), done = $('#fm-done');
   var groups = F.groups.slice().reverse();
   var group = null;
   var choices = [];
+  var resizeAnimation = null;
 
   function groupCircle(g, selected) {
     var button = document.createElement('button');
@@ -83,6 +85,9 @@
   }
 
   function show(next, focusGroup) {
+    var animate = dialog.open && !OS.reduce;
+    var from = animate ? panel.offsetHeight : 0;
+    if (resizeAnimation) resizeAnimation.cancel();
     group = next;
     title.textContent = group ? 'Найти по · ' + group.name : 'Найти по';
     overview.hidden = !!group;
@@ -90,15 +95,25 @@
     renderGroups();
     renderOptions();
     body.scrollTop = 0;
+    var to = panel.offsetHeight;
+    if (animate && from !== to) {
+      // Нижний край закреплён, меняется только высота панели.
+      resizeAnimation = panel.animate([{ height: from + 'px' }, { height: to + 'px' }], {
+        duration: 380, easing: 'cubic-bezier(.22, 1, .36, 1)'
+      });
+    }
     var focus = focusGroup && overview.querySelector('[data-group="' + focusGroup + '"]');
-    (focus || title).focus({ preventScroll: true });
+    if (dialog.open) (focus || title).focus({ preventScroll: true });
   }
 
   function open(groupId) {
     var next = groups.find(function (g) { return g.id === groupId; }) || null;
-    if (!dialog.open) dialog.showModal();
-    trigger.setAttribute('aria-expanded', 'true');
     show(next);
+    if (!dialog.open) {
+      dialog.showModal();
+      title.focus({ preventScroll: true });
+    }
+    trigger.setAttribute('aria-expanded', 'true');
   }
 
   function close() {
@@ -127,5 +142,5 @@
     outside = false;
   });
 
-  window.OS.filterMode = { open: open };
+  OS.filterMode = { open: open };
 })();
