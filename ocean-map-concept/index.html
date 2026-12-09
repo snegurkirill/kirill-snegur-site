@@ -7,7 +7,7 @@
 <meta name="description" content="Витрина синей экономики России: 65 организаций по категориям и на карте.">
 <meta name="theme-color" content="#ffffff">
 <meta name="robots" content="noindex, follow">
-<link rel="stylesheet" href="app.css?v=13">
+<link rel="stylesheet" href="app.css?v=14">
 </head>
 <body>
 <div class="os" id="app" data-view="radial">
@@ -59,14 +59,11 @@
       <button role="tab" data-view="radial" aria-selected="true">по категориям</button>
       <button role="tab" data-view="geo" aria-selected="false">на карте</button>
     </div>
-    <div class="os-filter-actions">
-      <button class="os-filter-reset" id="reset" type="button" hidden>Сбросить фильтры</button>
-      <button class="os-filter-trigger" id="all" type="button" aria-haspopup="dialog" aria-controls="fm" aria-expanded="false" aria-labelledby="filter-label filter-total" aria-describedby="filter-summary">
-        <span id="filter-label" hidden>Фильтры</span>
-        <span id="filter-total"></span>
-        <span id="filter-summary" class="os-filter-summary"></span>
-      </button>
-    </div>
+    <button class="os-filter-trigger" id="all" type="button" aria-haspopup="dialog" aria-controls="fm" aria-expanded="false" aria-labelledby="filter-label filter-total" aria-describedby="filter-summary">
+      <span id="filter-label" hidden>Фильтры</span>
+      <span id="filter-total"></span>
+      <span id="filter-summary" class="os-filter-summary"></span>
+    </button>
   </div>
 </div>
 
@@ -118,8 +115,8 @@
 <script src="vendor/d3-array.min.js"></script>
 <script src="vendor/d3-geo.min.js"></script>
 <script src="vendor/topojson-client.min.js"></script>
-<script src="app.js?v=10"></script>
-<script src="radial.js?v=4"></script>
+<script src="app.js?v=11"></script>
+<script src="radial.js?v=5"></script>
 <script src="geo.js?v=4"></script>
 <script src="filter.js?v=8"></script>
 </body>

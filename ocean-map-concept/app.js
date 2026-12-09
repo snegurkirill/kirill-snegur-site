@@ -246,7 +246,7 @@
     var summary = $('#filter-summary');
     summary.textContent = labels.join(' · ');
     summary.title = summary.textContent;
-    $('#reset').hidden = $('#fm-reset').hidden = !labels.length;
+    $('#fm-reset').hidden = !labels.length;
   }
 
   function switchView(name, instant) {
@@ -293,11 +293,6 @@
   $('#scrim').addEventListener('click', closeSheet);
   document.querySelectorAll('[data-close]').forEach(function (b) { b.addEventListener('click', closeSheet); });
   document.addEventListener('keydown', function (e) { if (e.key === 'Escape') closeSheet(); });
-
-  $('#reset').addEventListener('click', function () {
-    resetFilter();
-    $('#all').focus();
-  });
 
   // Профиль
   function profile(o) {

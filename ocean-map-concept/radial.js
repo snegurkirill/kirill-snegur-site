@@ -54,7 +54,7 @@
 
   // Тонкие кольца внутри колеса, как в макете
   [70, 110, 150, 190].forEach(function (r) { el('circle', { class: 'w-ring', r: r }, ringsG); });
-  el('rect', { class: 'w-window', x: R - 16, y: -17, width: EXTENT - R + 8, height: 34, rx: 17 }, winG);
+  var selectionWindow = el('rect', { class: 'w-window', x: R - 16, y: -17, width: EXTENT - R + 8, height: 34, rx: 17 }, winG);
 
   function arcPath(r, a1, a2) {
     var p1 = pt(r, a1), p2 = pt(r, a2);
@@ -101,24 +101,35 @@
 
   /* --- вид: масштаб и положение -------------------------------------------- */
 
-  var measured = false;
+  var longestLabel = 0;
   function layout(r, active) {
     if (!active) return;
-    if (!measured) {
-      // Ширина подписей известна только когда вид показан
-      nodes.forEach(function (n) { n.hit.setAttribute('width', n.t.getComputedTextLength() + 30); });
-      measured = true;
+    if (!longestLabel) {
+      // Измеряем в начертании выбранной подписи, когда SVG уже виден.
+      nodes.forEach(function (n) {
+        var wasCurrent = n.g.classList.contains('is-current');
+        n.g.classList.add('is-current');
+        var width = n.t.getComputedTextLength();
+        n.g.classList.toggle('is-current', wasCurrent);
+        n.hit.setAttribute('width', width + 30);
+        longestLabel = Math.max(longestLabel, width);
+      });
     }
     var s, cx, cy = r.cy;
     if (r.wide) {
-      // Широкий экран: колесо целиком, окно справа от центра
-      s = Math.min(r.w, r.h + 60) / (2 * EXTENT);
-      cx = r.cx;
+      // Центр самой длинной выбранной подписи совпадает с центром окна.
+      s = Math.min(r.W * .7, r.h + 60) / (2 * EXTENT);
+      cx = r.W / 2 - (LABEL_R + longestLabel / 2) * s;
+      document.documentElement.style.setProperty('--wheel-label-edge', (50 + longestLabel * s / r.W * 50) + '%');
     } else {
       // Телефон: колесо выглядывает из-за левого края, видна правая дуга
       s = r.w / (EXTENT - 68);
       cx = -60 * s;
+      document.documentElement.style.removeProperty('--wheel-label-edge');
     }
+    var windowWidth = EXTENT - R + 8;
+    if (r.wide) windowWidth = Math.max(windowWidth, LABEL_R + longestLabel + 12 - (R - 16));
+    selectionWindow.setAttribute('width', windowWidth);
     svg.setAttribute('viewBox', [(-cx / s), (-cy / s), r.W / s, r.H / s].map(function (v) { return v.toFixed(2); }).join(' '));
   }
 
