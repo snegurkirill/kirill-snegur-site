@@ -127,7 +127,7 @@
   var theta = 0, current = null, anim = null;
 
   function nearest() {
-    var best = nodes[0], bd = 999;
+    var best = null, bd = 999;
     // При фильтре колесо останавливается только на подходящих организациях
     nodes.forEach(function (n) {
       if (!OS.ok(n.o.id)) return;
@@ -150,7 +150,7 @@
       if (flip !== s.flip) { s.flip = flip; s.tp.setAttribute('href', '#cp-' + c.id + (flip ? '-ccw' : '-cw')); }
     });
     var n = nearest();
-    if (n !== current) mark(n);
+    if (n && n !== current) mark(n);
   }
 
   function mark(n) {
@@ -185,12 +185,16 @@
   }
 
   function goTo(id, ms) {
+    clearTimeout(wheelTimer);
     var n = node[id];
     if (!n) return;
     var target = theta + wrap(-n.a - theta);
     tweenTo(target, ms == null ? 450 + Math.min(600, Math.abs(target - theta) * 3) : ms);
   }
-  function snap() { goTo(nearest().o.id, 320); }
+  function snap() {
+    var n = nearest();
+    if (n) goTo(n.o.id, 320);
+  }
 
   /* --- перетаскивание с инерцией ------------------------------------------- */
 
@@ -227,7 +231,10 @@
       var g = dr.target.closest && dr.target.closest('.w-node');
       var band = dr.target.closest && dr.target.closest('[data-cat]');
       if (g) return goTo(+g.dataset.id);
-      if (band) return goTo(seg[band.dataset.cat].c.items[0].id);
+      if (band) {
+        var match = seg[band.dataset.cat].c.items.find(function (o) { return OS.ok(o.id); });
+        if (match) return goTo(match.id);
+      }
       return snap();
     }
     if (performance.now() - dr.t > 80) dr.v = 0;
@@ -263,12 +270,12 @@
   }, { passive: false });
 
   function by(d) {
-    var step1 = d > 0 ? 1 : -1, k = current.o.k, left = Math.abs(d), guard = nodes.length;
+    var step1 = d > 0 ? 1 : -1, k = current.o.k, left = Math.abs(d), guard = nodes.length * left;
     while (left > 0 && guard-- > 0) {
       k = (k + step1 + nodes.length) % nodes.length;
       if (OS.ok(nodes[k].o.id)) left--;
     }
-    goTo(nodes[k].o.id, 380);
+    if (!left) goTo(nodes[k].o.id, 380);
   }
   svg.addEventListener('keydown', function (e) {
     var keys = { ArrowDown: 1, ArrowRight: 1, ArrowUp: -1, ArrowLeft: -1, PageDown: 5, PageUp: -5 };

@@ -77,45 +77,65 @@
 
   /* --- фильтр -------------------------------------------------------------- */
 
-  // Три группы — три регулятора одного выбора. В группе выбрано одно значение
-  // или «все»; группы между собой сужают выборку.
+  // Внутри группы достаточно одной выбранной метки, между группами
+  // должны выполняться все условия. Пустая группа означает «Все».
   var GROUPS = [
-    { id: 'cat',  name: 'Категории',  opts: cats.map(function (c) { return { id: c.id, name: c.short, color: c.color }; }), get: function (o) { return [o.cat.id]; } },
+    { id: 'cat',  name: 'Категории',  opts: cats.map(function (c) { return { id: c.id, name: c.short }; }), get: function (o) { return [o.cat.id]; } },
     { id: 'tech', name: 'Технологии', opts: FX.tech, get: function (o) { return o.tech; } },
-    { id: 'ind',  name: 'Отрасли применения', opts: FX.ind, get: function (o) { return o.ind; } }
+    { id: 'ind',  name: 'Отрасли', opts: FX.ind, get: function (o) { return o.ind; } }
   ].filter(function (g) { return g.opts.length; });
-  var pick = {}, okMap = {}, nOk = orgs.length;
-  GROUPS.forEach(function (g) { pick[g.id] = null; });
+  var picks = new Map(GROUPS.map(function (g) { return [g.id, new Set()]; }));
+  var matches = new Set(orgs.map(function (o) { return o.id; }));
 
-  function passes(o) {
-    return GROUPS.every(function (g) { return !pick[g.id] || g.get(o).indexOf(pick[g.id]) >= 0; });
-  }
-  function isFiltered() { return GROUPS.some(function (g) { return pick[g.id]; }); }
-  function applyFilter() {
-    okMap = {}; nOk = 0;
-    orgs.forEach(function (o) { if (passes(o)) { okMap[o.id] = true; nOk++; } });
-    var on = isFiltered();
-    OS.filtered = on && nOk > 0;
-    $('#app').classList.toggle('is-filtered', OS.filtered);
-    document.querySelectorAll('.w-node[data-id], .g-pin[data-id]').forEach(function (g) {
-      g.classList.toggle('is-out', OS.filtered && !okMap[g.dataset.id]);
+  function passes(o, except) {
+    return GROUPS.every(function (g) {
+      var selected = picks.get(g.id);
+      return g.id === except || !selected.size || g.get(o).some(function (v) { return selected.has(v); });
     });
-    $('#reset').hidden = !on;
-    updateChip();
   }
-  function setPick(gid, vid) { pick[gid] = vid || null; applyFilter(); }
-  // Подходит ли организация под фильтр; пустой результат фильтра не гасит витрину
-  function ok(id) { return !OS.filtered || !!okMap[id]; }
-  // Если текущая организация отфильтрована — перейти к первой подходящей в порядке вида
-  function ensureCurrent() {
-    if (ok(OS.current)) return;
-    var order = OS.viewName === 'geo' ? geoOrder.concat(orgs) : orgs;
-    for (var i = 0; i < order.length; i++) if (ok(order[i].id)) return go(order[i].id);
+
+  // Счётчик значения учитывает условия остальных групп, независимо от
+  // текущего выбора в этой группе.
+  function optionCounts(group) {
+    var counts = new Map(group.opts.map(function (opt) { return [opt.id, 0]; }));
+    orgs.forEach(function (o) {
+      if (!passes(o, group.id)) return;
+      new Set(group.get(o)).forEach(function (v) {
+        if (counts.has(v)) counts.set(v, counts.get(v) + 1);
+      });
+    });
+    return counts;
   }
-  function resetFilter() {
-    GROUPS.forEach(function (g) { pick[g.id] = null; });
-    applyFilter();
+
+  function applyFilter() {
+    matches = new Set(orgs.filter(function (o) { return passes(o); }).map(function (o) { return o.id; }));
+    $('#app').classList.toggle('has-no-matches', !matches.size);
+    document.querySelectorAll('.w-node[data-id], .g-pin[data-id]').forEach(function (g) {
+      g.classList.toggle('is-out', !ok(+g.dataset.id));
+    });
+    updateFilterControls();
+    // Не оставляем карточку отсеянной организации за открытыми фильтрами.
     ensureCurrent();
+  }
+
+  function togglePick(gid, vid) {
+    var selected = picks.get(gid);
+    if (selected.has(vid)) selected.delete(vid);
+    else selected.add(vid);
+    applyFilter();
+  }
+
+  function clearPicks() { picks.forEach(function (selected) { selected.clear(); }); }
+  function resetFilter() { clearPicks(); applyFilter(); }
+  function ok(id) { return matches.has(id); }
+
+  function ensureCurrent() {
+    if (!matches.size) return;
+    if (OS.viewName === 'geo') {
+      var geoMatch = geoOrder.find(function (o) { return ok(o.id); });
+      if (geoMatch && (!ok(OS.current) || !byId[OS.current].city)) return go(geoMatch.id);
+    }
+    if (!ok(OS.current)) go(matches.values().next().value);
   }
 
   function plural(n, one, few, many) {
@@ -131,10 +151,14 @@
   var OS = window.OS = {
     COLORS: COLORS, cats: cats, orgs: orgs, byId: byId, links: links, geoOrder: geoOrder,
     cities: G.cities, linkTypes: L.types, plural: plural,
-    ok: ok, filtered: false,
+    ok: ok,
     filter: {
-      groups: GROUPS, pick: pick, set: setPick, reset: resetFilter, ensure: ensureCurrent,
-      isOn: isFiltered, has: function (id) { return !!okMap[id]; }, count: function () { return nOk; }
+      groups: GROUPS,
+      selected: function (g) { return g.opts.filter(function (opt) { return picks.get(g.id).has(opt.id); }); },
+      toggle: togglePick,
+      clear: function (gid) { picks.get(gid).clear(); applyFilter(); },
+      reset: resetFilter,
+      optionCounts: optionCounts
     },
     current: null,
     viewName: null,
@@ -208,16 +232,21 @@
     $('#card-name').textContent = o.c.name;
     $('#card-text').textContent = o.c.full && o.c.full !== o.c.name ? o.c.full : '';
     $('#card-place').textContent = place(o);
-    updateChip();
     if ($('#sheet-profile').classList.contains('is-on')) profile(o);
   }
 
-  /* --- переключатель вида и «все компании» --------------------------------- */
+  /* --- переключатель вида и фильтр ----------------------------------------- */
 
-  function updateChip() {
-    var chip = $('#all');
-    if (isFiltered()) chip.textContent = nOk ? nOk + ' из ' + orgs.length : 'нет совпадений';
-    else chip.textContent = 'все компании';
+  function updateFilterControls() {
+    var n = matches.size;
+    var labels = GROUPS.flatMap(function (g) { return OS.filter.selected(g).map(function (opt) { return opt.name; }); });
+    var count = n + ' ' + plural(n, 'компания', 'компании', 'компаний');
+    $('#filter-total').textContent = (labels.length ? '' : 'Все ') + count;
+    $('#fm-count').textContent = count;
+    var summary = $('#filter-summary');
+    summary.textContent = labels.join(' · ');
+    summary.title = summary.textContent;
+    $('#reset').hidden = $('#fm-reset').hidden = !labels.length;
   }
 
   function switchView(name, instant) {
@@ -233,8 +262,9 @@
     if (prev && views[prev].deactivate) views[prev].deactivate();
     measure();
     views[name].layout(OS.region, true);
-    views[name].activate(OS.current, instant);
-    updateChip();
+    var current = byId[OS.current];
+    if (name === 'geo' && !current.city) current = geoOrder.find(function (o) { return ok(o.id); }) || current;
+    views[name].activate(current.id, instant);
     writeHash();
   }
 
@@ -259,14 +289,15 @@
     $('#scrim').classList.remove('is-on');
   }
   // Закрыть шторку; если фильтр отбросил текущую организацию — перейти к подходящей
-  function closeSheet() { hideSheet(); ensureCurrent(); }
+  function closeSheet() { if (openSheet) { hideSheet(); ensureCurrent(); } }
   $('#scrim').addEventListener('click', closeSheet);
   document.querySelectorAll('[data-close]').forEach(function (b) { b.addEventListener('click', closeSheet); });
   document.addEventListener('keydown', function (e) { if (e.key === 'Escape') closeSheet(); });
 
-  // «Все компании» открывает режим фильтра (filter.js)
-  $('#all').addEventListener('click', function () { if (OS.filterMode) OS.filterMode.open(); });
-  $('#reset').addEventListener('click', resetFilter);
+  $('#reset').addEventListener('click', function () {
+    resetFilter();
+    $('#all').focus();
+  });
 
   // Профиль
   function profile(o) {
@@ -291,8 +322,8 @@
         b.title = 'Все организации: ' + g.name.toLowerCase() + ' — ' + opt.name;
         b.addEventListener('click', function () {
           hideSheet();
-          GROUPS.forEach(function (x) { pick[x.id] = null; });
-          pick[g.id] = v;
+          clearPicks();
+          picks.get(g.id).add(v);
           applyFilter();
           if (OS.filterMode) OS.filterMode.open(g.id);
         });
@@ -339,6 +370,7 @@
     var name = m && m[1] ? 'geo' : 'radial';
     if (name === 'geo' && !byId[id].city) name = 'radial';
     setCurrent(id);
+    updateFilterControls();
     switchView(name, false);
     var t = null;
     window.addEventListener('resize', function () { clearTimeout(t); t = setTimeout(layout, 60); });

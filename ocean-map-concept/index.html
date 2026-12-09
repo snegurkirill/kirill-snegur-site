@@ -7,7 +7,7 @@
 <meta name="description" content="Витрина синей экономики России: 65 организаций по категориям и на карте.">
 <meta name="theme-color" content="#ffffff">
 <meta name="robots" content="noindex, follow">
-<link rel="stylesheet" href="app.css?v=12">
+<link rel="stylesheet" href="app.css?v=13">
 </head>
 <body>
 <div class="os" id="app" data-view="radial">
@@ -54,29 +54,39 @@
     </button>
   </article>
 
-  <nav class="os-bar" aria-label="Вид">
-    <button class="os-chip" id="all">все компании</button>
-    <button class="os-chip os-chip--x" id="reset" aria-label="Сбросить фильтр" hidden>×</button>
-    <div class="os-seg" role="tablist">
+  <div class="os-bar">
+    <div class="os-seg" role="tablist" aria-label="Вид">
       <button role="tab" data-view="radial" aria-selected="true">по категориям</button>
       <button role="tab" data-view="geo" aria-selected="false">на карте</button>
     </div>
-  </nav>
+    <div class="os-filter-actions">
+      <button class="os-filter-reset" id="reset" type="button" hidden>Сбросить фильтры</button>
+      <button class="os-filter-trigger" id="all" type="button" aria-haspopup="dialog" aria-controls="fm" aria-expanded="false" aria-labelledby="filter-label filter-total" aria-describedby="filter-summary">
+        <span id="filter-label" hidden>Фильтры</span>
+        <span id="filter-total"></span>
+        <span id="filter-summary" class="os-filter-summary"></span>
+      </button>
+    </div>
+  </div>
 </div>
 
-<!-- Режим фильтра: гроздь логотипов и два регулятора -->
-<section class="fm" id="fm" hidden aria-label="Фильтр компаний">
-  <div class="fm__col" id="fm-col">
-    <header class="fm__head" id="fm-head">
-      <h2>Экономика океана</h2>
-      <p class="fm__count"><b id="fm-n"></b><span id="fm-total"></span></p>
-      <p class="fm__picked" id="fm-picked"></p>
-    </header>
-    <div class="fm__cloud" id="fm-cloud"></div>
-    <div class="fm-dial fm-dial--values" id="dial-values" role="listbox" tabindex="0" aria-label="Значение. Стрелки вверх и вниз — соседнее"></div>
-    <div class="fm-dial fm-dial--groups" id="dial-groups" role="listbox" tabindex="0" aria-label="Группа параметров. Стрелки вверх и вниз — соседняя"></div>
+<dialog class="fm" id="fm" aria-labelledby="fm-title">
+  <div class="fm__panel">
+    <div class="fm__body" id="fm-body">
+      <div class="fm__groups" id="fm-active" aria-label="Другие активные группы" role="group" hidden></div>
+      <h2 class="fm__title" id="fm-title" tabindex="-1">Найти по</h2>
+      <div class="fm__groups" id="fm-groups"></div>
+      <div class="fm__options" id="fm-options" aria-labelledby="fm-title" role="group" hidden></div>
+    </div>
+    <footer class="fm__footer">
+      <button class="os-filter-reset" id="fm-reset" type="button" hidden>Сбросить фильтры</button>
+      <button class="fm__back" id="fm-back" type="button" aria-label="Назад к группам" hidden>←</button>
+      <button class="fm__count" id="fm-done" type="button" aria-label="Закрыть фильтры" aria-describedby="fm-count">
+        <span id="fm-count" aria-live="polite" aria-atomic="true"></span>
+      </button>
+    </footer>
   </div>
-</section>
+</dialog>
 
 <!-- Шторка: профиль -->
 <div class="os-scrim" id="scrim"></div>
@@ -108,9 +118,9 @@
 <script src="vendor/d3-array.min.js"></script>
 <script src="vendor/d3-geo.min.js"></script>
 <script src="vendor/topojson-client.min.js"></script>
-<script src="app.js?v=9"></script>
-<script src="radial.js?v=3"></script>
+<script src="app.js?v=10"></script>
+<script src="radial.js?v=4"></script>
 <script src="geo.js?v=4"></script>
-<script src="filter.js?v=7"></script>
+<script src="filter.js?v=8"></script>
 </body>
 </html>
