@@ -115,6 +115,7 @@
         longestLabel = Math.max(longestLabel, width);
       });
     }
+    var labelEdge = LABEL_R + longestLabel + 12;
     var s, cx, cy = r.cy;
     if (r.wide) {
       // Центр самой длинной выбранной подписи совпадает с центром окна.
@@ -122,13 +123,12 @@
       cx = r.W / 2 - (LABEL_R + longestLabel / 2) * s;
       document.documentElement.style.setProperty('--wheel-label-edge', (50 + longestLabel * s / r.W * 50) + '%');
     } else {
-      // Телефон: колесо выглядывает из-за левого края, видна правая дуга
+      // Сдвигаем колесо, если самая длинная подпись не помещается справа.
       s = r.w / (EXTENT - 68);
-      cx = -60 * s;
+      cx = Math.min(-60 * s, r.W - labelEdge * s);
       document.documentElement.style.removeProperty('--wheel-label-edge');
     }
-    var windowWidth = EXTENT - R + 8;
-    if (r.wide) windowWidth = Math.max(windowWidth, LABEL_R + longestLabel + 12 - (R - 16));
+    var windowWidth = Math.max(EXTENT - R + 8, labelEdge - (R - 16));
     selectionWindow.setAttribute('width', windowWidth);
     svg.setAttribute('viewBox', [(-cx / s), (-cy / s), r.W / s, r.H / s].map(function (v) { return v.toFixed(2); }).join(' '));
   }
