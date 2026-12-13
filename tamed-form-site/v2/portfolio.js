@@ -61,54 +61,76 @@ slides.forEach((project, index) => {
     slide.setAttribute('aria-hidden', 'true');
   }
   slide.innerHTML = `<img src="${asset(project.cover)}" alt="" draggable="false"
-    loading="${index < 3 ? 'eager' : 'lazy'}">
+    loading="${index < 3 || index === projects.length - 1 ? 'eager' : 'lazy'}">
     <span class="caption">${label}<span>${project.title}</span></span>`;
   home.append(slide);
 });
 
-// User input adds distance in the direction of travel. Release it gradually
-// so a wheel notch, trackpad stroke or swipe never cancels the base velocity.
+const firstRepeat = home.children[projects.length];
+const position = slide => slide.offsetLeft - home.firstElementChild.offsetLeft;
+function scrollStrip(distance) {
+  const next = home.scrollLeft + distance;
+  // Wrap before the browser clamps negative scroll positions to zero.
+  home.scrollLeft = next < 0 ? position(firstRepeat) + next : next;
+}
+
+// Wheels and vertical gestures still accelerate the automatic flow.
 let extraDistance = 0;
 function accelerate(distance) {
-  extraDistance = Math.min(extraDistance + Math.abs(distance), home.clientWidth * 1.5);
+  extraDistance = Math.min(Math.max(0, extraDistance) + Math.abs(distance), home.clientWidth * 1.5);
 }
 home.addEventListener('wheel', event => {
   if (event.ctrlKey) return;
   event.preventDefault();
   const unit = event.deltaMode === 1 ? 18 : event.deltaMode === 2 ? home.clientWidth : 1;
   const delta = Math.abs(event.deltaX) > Math.abs(event.deltaY) ? event.deltaX : event.deltaY;
-  if (reducedMotion.matches) home.scrollLeft += delta * unit;
+  if (reducedMotion.matches) scrollStrip(delta * unit);
   else accelerate(delta * unit);
 }, {passive: false});
 
 let drag;
 home.onpointerdown = event => {
   if (event.isPrimary && event.button === 0)
-    drag = {id: event.pointerId, x: event.clientX, y: event.clientY};
+    drag = {id: event.pointerId, x: event.clientX, y: event.clientY, time: event.timeStamp};
 };
 home.onpointermove = event => {
   if (drag?.id !== event.pointerId) return;
   const dx = drag.x - event.clientX;
   const dy = drag.y - event.clientY;
-  if (!home.hasPointerCapture(event.pointerId)) {
+  if (!drag.axis) {
     if (Math.hypot(dx, dy) < 6) return;
+    drag.axis = Math.abs(dx) >= Math.abs(dy) ? 'x' : 'y';
     home.setPointerCapture(event.pointerId);
     home.classList.add('dragging');
   }
-  const delta = Math.abs(dx) > Math.abs(dy) ? dx : dy;
-  if (reducedMotion.matches) home.scrollLeft += delta;
-  else accelerate(delta);
+  const horizontal = drag.axis === 'x';
+  if (horizontal && event.pointerType === 'touch') {
+    // Follow the finger in either direction, including across the loop boundary.
+    extraDistance = 0;
+    scrollStrip(dx);
+    drag.velocity = dx / Math.max(16, event.timeStamp - drag.time);
+  } else if (reducedMotion.matches) {
+    scrollStrip(horizontal ? dx : dy);
+  } else {
+    accelerate(horizontal ? dx : dy);
+  }
   drag.x = event.clientX;
   drag.y = event.clientY;
+  drag.time = event.timeStamp;
 };
-function release() {
+function release(event) {
+  if (drag?.id !== event.pointerId) return;
+  if (event.type === 'pointerup' && drag.velocity && !reducedMotion.matches &&
+      event.timeStamp - drag.time < 100) {
+    // A flick coasts in its own direction, then the base velocity takes over.
+    const limit = home.clientWidth * .75;
+    extraDistance = Math.max(-limit, Math.min(limit, drag.velocity * 140));
+  }
   drag = null;
   home.classList.remove('dragging');
 }
 window.addEventListener('pointerup', release);
 window.addEventListener('pointercancel', release);
-const firstRepeat = home.children[projects.length];
-const position = slide => slide.offsetLeft - home.firstElementChild.offsetLeft;
 function move(direction) {
   const positions = [...home.children].slice(0, projects.length + 1).map(position);
   if (direction < 0) positions.reverse();
@@ -132,7 +154,7 @@ function flow(now) {
   fraction += speed * dt / 1000 + boost;
   const pixels = Math.floor(fraction);
   fraction -= pixels;
-  if (pixels) home.scrollLeft += pixels;
+  if (pixels) scrollStrip(pixels);
   frame = requestAnimationFrame(flow);
 }
 function updateFlow() {
@@ -214,17 +236,19 @@ function displayProject(project) {
     </div>`;
 }
 
+const menu = $('.menu');
+const current = $('.current');
 const toggle = $('.toggle');
 const sections = $('#sections');
 const mobile = matchMedia('(max-width: 760px), (hover: none) and (max-width: 1024px)');
 
 // Animate between numeric widths even in browsers that cannot interpolate max-content.
 const labelWidths = new ResizeObserver(() => {
-  const width = brand.getBoundingClientRect().width + toggle.getBoundingClientRect().width;
+  const width = brand.getBoundingClientRect().width + menu.getBoundingClientRect().width;
   footer.style.setProperty('--labels', Math.ceil(width) + 'px');
 });
 labelWidths.observe(brand);
-labelWidths.observe(toggle);
+labelWidths.observe(menu);
 
 function updateIsland() {
   const compact = !mobile.matches && !$('#project').hidden && window.scrollY > 0;
@@ -321,8 +345,9 @@ function route() {
   const titles = {home: '', bureau: 'О бюро', works: 'Все проекты'};
   const title = project?.title || (category ? categories[slug] : titles[page]);
   clearPreview();
-  $('.current').textContent = title;
-  toggle.setAttribute('aria-label', title ? 'Меню, ' + title : 'Меню');
+  current.hidden = !title;
+  current.textContent = title;
+  current.setAttribute('aria-label', title + ' — назад');
   document.title = (title || 'Бюро ландшафтной архитектуры') + ' — tamed.form';
   if (project) displayProject(project);
   if (page === 'works') displayWorks(slug);
@@ -333,9 +358,26 @@ function route() {
   finishIntro();
 }
 
+// Only go back through this portfolio's history. A direct link may come from another site.
+function markEntry(canGoBack) {
+  if (history.state?.portfolioBack == null) {
+    history.replaceState({...history.state, portfolioBack: canGoBack}, '');
+  }
+}
+markEntry(false);
+current.onclick = () => {
+  if (history.state?.portfolioBack) return history.back();
+  history.replaceState(history.state, '', $('#project').hidden ? '#home' : '#works');
+  changePage();
+};
+window.addEventListener('hashchange', () => {
+  markEntry(true);
+  changePage();
+});
+
 // Fade out and back in over one second, including transitions between two project details.
 let fade;
-window.addEventListener('hashchange', async () => {
+async function changePage() {
   fade?.cancel();
   if (reducedMotion.matches) return route();
   const main = $('main');
@@ -345,6 +387,6 @@ window.addEventListener('hashchange', async () => {
   if (fade !== out || out.playState !== 'finished') return;
   route();
   fade = main.animate({opacity: [0, 1]}, {duration: 500, easing: 'ease-out'});
-});
+}
 route();
 if (!home.hidden && !reducedMotion.matches) playIntro();
