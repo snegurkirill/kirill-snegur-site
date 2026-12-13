@@ -8,6 +8,24 @@ const home = $('#home');
 const grid = $('.grid');
 const categories = { landscape: 'Ландшафт', gardens: 'Сады', culture: 'Культура' };
 
+let sectionTitle = '';
+function previewTitle(link, project) {
+  const title = $('.current');
+  function show() {
+    title.textContent = project.title;
+  }
+  function restore() {
+    title.textContent = sectionTitle;
+  }
+  link.onpointerenter = event => {
+    if (event.pointerType === 'mouse') show();
+  };
+  link.onpointerleave = link.onblur = restore;
+  link.onfocus = () => {
+    if (link.matches(':focus-visible')) show();
+  };
+}
+
 // Repeat the leading frames beyond the last project for a seamless return to the start.
 const slides = [...projects, ...projects];
 slides.forEach((project, index) => {
@@ -16,7 +34,7 @@ slides.forEach((project, index) => {
   slide.href = '#' + project.slug;
   const label = number(index % projects.length + 1);
   slide.setAttribute('aria-label', label + ' — ' + project.title);
-  slide.dataset.title = project.title;
+  previewTitle(slide, project);
   slide.draggable = false;
   if (index >= projects.length) {
     slide.tabIndex = -1;
@@ -27,31 +45,41 @@ slides.forEach((project, index) => {
     <span class="caption">${label}<span>${project.title}</span></span>`;
   home.append(slide);
 });
-home.addEventListener('pointermove', event => {
-  home.style.setProperty('--x', event.clientX + 'px');
-  home.style.setProperty('--y', event.clientY + 'px');
-});
 
-// Native horizontal scrolling handles touch and trackpads. Translate vertical mouse wheels.
+// User input adds distance in the direction of travel. Release it gradually
+// so a wheel notch, trackpad stroke or swipe never cancels the base velocity.
+let extraDistance = 0;
+function accelerate(distance) {
+  extraDistance = Math.min(extraDistance + Math.abs(distance), home.clientWidth * 1.5);
+}
 home.addEventListener('wheel', event => {
-  if (event.ctrlKey || event.shiftKey || Math.abs(event.deltaX) >= Math.abs(event.deltaY)) return;
+  if (event.ctrlKey) return;
   event.preventDefault();
-  home.scrollLeft += event.deltaY * (event.deltaMode === 1 ? 18 : 1);
-}, { passive: false });
+  const unit = event.deltaMode === 1 ? 18 : event.deltaMode === 2 ? home.clientWidth : 1;
+  const delta = Math.abs(event.deltaX) > Math.abs(event.deltaY) ? event.deltaX : event.deltaY;
+  if (reducedMotion.matches) home.scrollLeft += delta * unit;
+  else accelerate(delta * unit);
+}, {passive: false});
 
 let drag;
 home.onpointerdown = event => {
-  if (event.pointerType === 'mouse' && event.button === 0)
-    drag = { start: event.clientX, scroll: home.scrollLeft };
+  if (event.isPrimary && event.button === 0)
+    drag = {id: event.pointerId, x: event.clientX, y: event.clientY};
 };
 home.onpointermove = event => {
-  if (!drag || !event.buttons) return;
-  const delta = event.clientX - drag.start;
-  if (!home.hasPointerCapture(event.pointerId) && Math.abs(delta) > 5) {
+  if (drag?.id !== event.pointerId) return;
+  const dx = drag.x - event.clientX;
+  const dy = drag.y - event.clientY;
+  if (!home.hasPointerCapture(event.pointerId)) {
+    if (Math.hypot(dx, dy) < 6) return;
     home.setPointerCapture(event.pointerId);
     home.classList.add('dragging');
   }
-  if (home.hasPointerCapture(event.pointerId)) home.scrollLeft = drag.scroll - delta;
+  const delta = Math.abs(dx) > Math.abs(dy) ? dx : dy;
+  if (reducedMotion.matches) home.scrollLeft += delta;
+  else accelerate(delta);
+  drag.x = event.clientX;
+  drag.y = event.clientY;
 };
 function release() {
   drag = null;
@@ -67,7 +95,7 @@ function move(direction) {
   const target = positions.find(x => (x - home.scrollLeft) * direction > 2);
   home.scrollTo({
     left: target ?? (direction > 0 ? 0 : position(home.children[projects.length - 1])),
-    behavior: reducedMotion.matches ? 'instant' : 'smooth'
+    behavior: 'instant'
   });
 }
 
@@ -75,42 +103,37 @@ function move(direction) {
 let frame;
 let lastTime;
 let fraction = 0;
-let resumeAt = 0;
 function flow(now) {
-  const dt = Math.min(now - lastTime, 80);
+  const dt = Math.max(0, Math.min(now - lastTime, 80));
   lastTime = now;
-  if (now >= resumeAt && !drag && !home.matches(':active, :focus-visible, :has(:focus-visible)')) {
-    const speed = Math.max(42, Math.min(115, home.clientWidth * .065));
-    fraction += speed * dt / 1000;
-    const pixels = Math.floor(fraction);
-    fraction -= pixels;
-    if (pixels) home.scrollLeft += pixels;
-  }
+  const speed = Math.max(42, Math.min(115, home.clientWidth * .065));
+  const boost = extraDistance * (1 - Math.exp(-dt / 220));
+  extraDistance -= boost;
+  fraction += speed * dt / 1000 + boost;
+  const pixels = Math.floor(fraction);
+  fraction -= pixels;
+  if (pixels) home.scrollLeft += pixels;
   frame = requestAnimationFrame(flow);
 }
 function updateFlow() {
   cancelAnimationFrame(frame);
-  if (home.hidden || home.inert || document.hidden || reducedMotion.matches) return;
+  if (home.hidden || home.inert || document.hidden || reducedMotion.matches) {
+    extraDistance = 0;
+    return;
+  }
   lastTime = performance.now();
   frame = requestAnimationFrame(flow);
 }
-function pauseForInput() {
-  resumeAt = performance.now() + 1600;
-}
 home.addEventListener('scroll', () => {
   const end = position(firstRepeat);
-  if (end && home.scrollLeft >= end && !drag) home.scrollLeft -= end;
+  if (end && home.scrollLeft >= end) home.scrollLeft -= end;
 }, {passive: true});
-for (const event of ['pointerdown', 'pointerup', 'touchmove', 'touchend', 'wheel']) {
-  home.addEventListener(event, pauseForInput, {passive: true});
-}
 document.addEventListener('visibilitychange', updateFlow);
 reducedMotion.addEventListener('change', updateFlow);
 window.addEventListener('keydown', event => {
   if (home.hidden || home.inert || !sections.hidden || event.altKey || event.metaKey || event.ctrlKey) return;
   if (!['ArrowLeft', 'ArrowRight'].includes(event.key)) return;
   event.preventDefault();
-  pauseForInput();
   move(event.key === 'ArrowRight' ? 1 : -1);
 });
 
@@ -128,7 +151,6 @@ function displayWorks(page) {
   activeGrid = page;
   clearTimeout(sequence);
   grid.replaceChildren();
-  $('.label').textContent = '';
   grid.dataset.section = page;
   const frames = [];
   for (const {project, name} of works) {
@@ -141,13 +163,12 @@ function displayWorks(page) {
     image.alt = '';
     image.src = asset(name, true);
     tile.append(image);
-    tile.onmouseenter = tile.onfocus = () => {
+    previewTitle(tile, project);
+    tile.onmouseenter = () => {
       for (const item of grid.querySelectorAll('.tile')) {
         item.classList.toggle('related', item.hash === tile.hash);
       }
-      $('.label').textContent = project.title;
     };
-    tile.onmouseleave = tile.onblur = () => { $('.label').textContent = ''; };
     grid.append(tile);
     frames.push({tile, ready: image.decode().catch(() => {})});
   }
@@ -277,6 +298,7 @@ function route() {
   }
   const titles = {home: '', bureau: 'О бюро', works: 'Все проекты'};
   const title = project?.title || (category ? categories[slug] : titles[page]);
+  sectionTitle = title;
   $('.current').textContent = title;
   toggle.setAttribute('aria-label', title ? 'Меню, ' + title : 'Меню');
   document.title = (title || 'Бюро ландшафтной архитектуры') + ' — tamed.form';

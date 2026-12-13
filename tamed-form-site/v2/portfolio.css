@@ -201,6 +201,7 @@ footer a:hover:not(.brand), .copy a:hover { text-decoration: underline }
   scrollbar-width: none;
   user-select: none;
   overscroll-behavior-x: contain;
+  touch-action: pinch-zoom;
 }
 #home::-webkit-scrollbar { display: none }
 #home:focus { outline: none }
@@ -224,7 +225,6 @@ footer a:hover:not(.brand), .copy a:hover { text-decoration: underline }
   .caption { gap: .75em; white-space: nowrap }
 }
 #home.dragging, #home.dragging .slide { cursor: grabbing }
-#home.dragging .slide::after { display: none }
 
 /* Each category has three photographs per project. Fit complete rows at every width. */
 #works { padding: var(--edge) var(--edge) var(--foot) }
@@ -234,7 +234,7 @@ footer a:hover:not(.brand), .copy a:hover { text-decoration: underline }
   display: grid;
   grid-template-columns: repeat(var(--cols), minmax(0, 1fr));
   grid-template-rows: repeat(var(--rows), minmax(0, 1fr));
-  height: calc(100dvh - var(--foot) - var(--edge) - 6dvh);
+  height: calc(100dvh - var(--foot) - var(--edge));
   gap: var(--edge);
 }
 .grid[data-section=landscape] { --cols: 5; --rows: 3 }
@@ -250,28 +250,7 @@ footer a:hover:not(.brand), .copy a:hover { text-decoration: underline }
 .tile img { position: absolute; inset: 0; height: 100%; opacity: 0; transition: opacity .085s }
 .tile.ready img { opacity: 1 }
 .tile:not(.ready) { pointer-events: none }
-.label {
-  height: 6dvh;
-  display: grid;
-  place-items: center;
-  text-align: center;
-  text-transform: uppercase;
-}
-@media (hover: hover) and (min-width: 761px) {
-  .slide:hover::after {
-    content: attr(data-title);
-    position: fixed;
-    top: var(--y,-100px);
-    left: clamp(6.5em, var(--x,50%), 100vw - 6.5em);
-    transform: translate(-50%, -50%);
-    pointer-events: none;
-    color: white;
-    font-size: 1.1em;
-    text-transform: uppercase;
-    white-space: nowrap;
-  }
-  .slide:hover { cursor: none }
-  .slide:hover::after { text-shadow: 0 1px 4px #0009 }
+@media (hover: hover) {
   .grid:has(.ready:hover) .ready:not(.related) { opacity: .16 }
   .tile { transition: opacity .25s }
 }
@@ -314,9 +293,8 @@ h1 { overflow-wrap: anywhere; font-size: clamp(25px, 3.4vw, 76px); line-height: 
   .slide img { width: 82vw; max-width: none }
   .slide:nth-child(3n) img { width: 90vw }
   #works { --edge: 7px }
-  .grid { --cols: 4; --rows: 9; height: calc(100dvh - var(--foot) - var(--edge)) }
+  .grid { --cols: 4; --rows: 9 }
   .grid[data-section=gardens] { --cols: 3; --rows: 4 }
-  .label { display: none }
 }
 @media (max-height: 550px) and (orientation: landscape) {
   :root { --edge: 8px }
