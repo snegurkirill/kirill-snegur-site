@@ -53,6 +53,16 @@ footer {
   border-radius: clamp(7px, .6vw, 12px);
   z-index: 1;
 }
+body:has(#project:not([hidden])) footer:not(.expanded) {
+  inset-inline: 0;
+  margin-inline: auto;
+  width: calc(100% - 2 * var(--edge) - 21px);
+  interpolate-size: allow-keywords;
+  transition: width .42s cubic-bezier(.22, .65, .25, 1);
+}
+body:has(#project:not([hidden])) footer.compact:not(.expanded) { width: max-content }
+.compact .menu { flex: 1 1 auto }
+.compact .toggle[aria-expanded=true] .current { display: block }
 body:has(#home[hidden]) footer:not(.expanded) {
   background: white;
   box-shadow: 0 3px 24px #14151014, 0 1px 5px #14151009;

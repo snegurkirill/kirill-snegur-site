@@ -183,6 +183,13 @@ const sections = $('#sections');
 const footer = $('footer');
 const mobile = matchMedia('(max-width: 760px), (hover: none) and (max-width: 1024px)');
 
+function updateIsland() {
+  const compact = !mobile.matches && !$('#project').hidden && window.scrollY > 0;
+  footer.classList.toggle('compact', compact);
+}
+window.addEventListener('scroll', updateIsland, {passive: true});
+mobile.addEventListener('change', updateIsland);
+
 function fitMenu() {
   if (sections.hidden) return;
   footer.classList.toggle('expanded', mobile.matches);
@@ -277,6 +284,7 @@ function route() {
   if (page === 'works') displayWorks(slug);
   if (page === 'home' || page === 'bureau') activeGrid = null;
   window.scrollTo(0, 0);
+  updateIsland();
   closeMenu();
   finishIntro();
 }
