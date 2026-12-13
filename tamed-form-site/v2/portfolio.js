@@ -8,21 +8,41 @@ const home = $('#home');
 const grid = $('.grid');
 const categories = { landscape: 'Ландшафт', gardens: 'Сады', culture: 'Культура' };
 
-let sectionTitle = '';
+const footer = $('footer');
+const brand = $('.brand');
+const preview = $('.preview');
+let highlighted;
+let restoreTimer;
+function clearPreview() {
+  clearTimeout(restoreTimer);
+  highlighted?.classList.remove('highlighted');
+  highlighted = null;
+  footer.classList.remove('previewing');
+}
 function previewTitle(link, project) {
-  const title = $('.current');
   function show() {
-    title.textContent = project.title;
-  }
-  function restore() {
-    title.textContent = sectionTitle;
+    if (!sections.inert) return;
+    clearPreview();
+    highlighted = link;
+    link.classList.add('highlighted');
+    if (preview.textContent !== project.title) {
+      const name = document.createElement('span');
+      name.textContent = project.title;
+      preview.replaceChildren(name);
+    }
+    footer.classList.add('previewing');
   }
   link.onpointerenter = event => {
     if (event.pointerType === 'mouse') show();
   };
-  link.onpointerleave = link.onblur = restore;
   link.onfocus = () => {
     if (link.matches(':focus-visible')) show();
+  };
+  link.onpointerleave = link.onblur = () => {
+    // Bridge the gaps between tiles without flashing the section title.
+    if (link !== highlighted) return;
+    clearTimeout(restoreTimer);
+    restoreTimer = setTimeout(clearPreview, 100);
   };
 }
 
@@ -131,7 +151,7 @@ home.addEventListener('scroll', () => {
 document.addEventListener('visibilitychange', updateFlow);
 reducedMotion.addEventListener('change', updateFlow);
 window.addEventListener('keydown', event => {
-  if (home.hidden || home.inert || !sections.hidden || event.altKey || event.metaKey || event.ctrlKey) return;
+  if (home.hidden || home.inert || !sections.inert || event.altKey || event.metaKey || event.ctrlKey) return;
   if (!['ArrowLeft', 'ArrowRight'].includes(event.key)) return;
   event.preventDefault();
   move(event.key === 'ArrowRight' ? 1 : -1);
@@ -164,11 +184,6 @@ function displayWorks(page) {
     image.src = asset(name, true);
     tile.append(image);
     previewTitle(tile, project);
-    tile.onmouseenter = () => {
-      for (const item of grid.querySelectorAll('.tile')) {
-        item.classList.toggle('related', item.hash === tile.hash);
-      }
-    };
     grid.append(tile);
     frames.push({tile, ready: image.decode().catch(() => {})});
   }
@@ -201,8 +216,15 @@ function displayProject(project) {
 
 const toggle = $('.toggle');
 const sections = $('#sections');
-const footer = $('footer');
 const mobile = matchMedia('(max-width: 760px), (hover: none) and (max-width: 1024px)');
+
+// Animate between numeric widths even in browsers that cannot interpolate max-content.
+const labelWidths = new ResizeObserver(() => {
+  const width = brand.getBoundingClientRect().width + toggle.getBoundingClientRect().width;
+  footer.style.setProperty('--labels', Math.ceil(width) + 'px');
+});
+labelWidths.observe(brand);
+labelWidths.observe(toggle);
 
 function updateIsland() {
   const compact = !mobile.matches && !$('#project').hidden && window.scrollY > 0;
@@ -212,21 +234,22 @@ window.addEventListener('scroll', updateIsland, {passive: true});
 mobile.addEventListener('change', updateIsland);
 
 function fitMenu() {
-  if (sections.hidden) return;
+  if (sections.inert) return;
   footer.classList.toggle('expanded', mobile.matches);
   $('main').inert = mobile.matches;
 }
 mobile.addEventListener('change', fitMenu);
 function closeMenu() {
-  sections.hidden = true;
+  sections.inert = true;
   footer.classList.remove('expanded');
   $('main').inert = false;
   toggle.setAttribute('aria-expanded', 'false');
   updateFlow();
 }
 toggle.onclick = () => {
-  if (!sections.hidden) return closeMenu();
-  sections.hidden = false;
+  if (!sections.inert) return closeMenu();
+  clearPreview();
+  sections.inert = false;
   toggle.setAttribute('aria-expanded', 'true');
   fitMenu();
 };
@@ -237,17 +260,16 @@ sections.onclick = event => {
 };
 for (const event of ['pointerdown', 'focusin']) {
   document.addEventListener(event, e => {
-    if (!sections.hidden && !e.target.closest('.menu')) closeMenu();
+    if (!sections.inert && !e.target.closest('.menu')) closeMenu();
   });
 }
 document.addEventListener('keydown', event => {
-  if (event.key === 'Escape' && !sections.hidden) {
+  if (event.key === 'Escape' && !sections.inert) {
     closeMenu();
     toggle.focus();
   }
 });
 
-const brand = $('.brand');
 const letters = [...brand.textContent].map(char => {
   const span = document.createElement('span');
   span.textContent = span.dataset.letter = char;
@@ -298,7 +320,7 @@ function route() {
   }
   const titles = {home: '', bureau: 'О бюро', works: 'Все проекты'};
   const title = project?.title || (category ? categories[slug] : titles[page]);
-  sectionTitle = title;
+  clearPreview();
   $('.current').textContent = title;
   toggle.setAttribute('aria-label', title ? 'Меню, ' + title : 'Меню');
   document.title = (title || 'Бюро ландшафтной архитектуры') + ' — tamed.form';

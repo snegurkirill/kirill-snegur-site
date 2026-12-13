@@ -9,8 +9,8 @@
   <link rel="preload" href="circe.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="eb-garamond-latin-700-normal.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="../../assets/tamed-form-site/nikolina-3.webp" as="image">
-  <link rel="stylesheet" href="portfolio.css?v=8">
-  <script type="module" src="portfolio.js?v=7"></script>
+  <link rel="stylesheet" href="portfolio.css?v=9">
+  <script type="module" src="portfolio.js?v=9"></script>
 </head>
 <body>
   <main>
@@ -32,6 +32,7 @@
   </main>
   <footer>
     <a class="brand" href="#home" aria-label="tamed.form — главная">tamed.form</a>
+    <span class="preview" aria-hidden="true"></span>
     <div class="menu">
       <button class="toggle" type="button" aria-expanded="false" aria-controls="sections">
         <span class="current"></span>
@@ -41,7 +42,7 @@
           <path d="M2 2l16 16M2 18L18 2" stroke="currentColor" stroke-width="1.2"/>
         </svg>
       </button>
-      <nav id="sections" aria-label="Разделы" hidden>
+      <nav id="sections" aria-label="Разделы" inert>
         <a href="#home">Главная</a>
         <a href="#works">Все проекты</a>
         <a href="#landscape">Ландшафт</a>

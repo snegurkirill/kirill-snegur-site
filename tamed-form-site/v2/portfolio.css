@@ -23,18 +23,20 @@
 :root {
   --edge: clamp(12px, 1.18vw, 32px);
   --lift: calc(10px + var(--edge) + env(safe-area-inset-bottom, 0px));
-  --bar: clamp(25px, 2.6vw - 6px, 48px);
+  --bar: clamp(37px, 2.6vw + 6px, 60px);
   --logo-size: clamp(17px, 1.675vw, 39px);
   --foot: calc(var(--bar) + var(--lift) + var(--edge));
   --head: var(--edge);
-  --soft: #696c62;
+  --paper: #faf6ea url(paper.svg);
+  --shadow: 0 3px 24px #14151014, 0 1px 5px #14151009;
+  --title-size: calc(var(--logo-size) * .8);
 }
 * { box-sizing: border-box }
 [hidden] { display: none !important }
 body {
   margin: 0;
   color: #141510;
-  background: white;
+  background: var(--paper);
   text-transform: uppercase;
   font: 400 clamp(15px, 1.13vw, 24px)/1.28 "EB Garamond", Georgia, serif;
 }
@@ -46,26 +48,27 @@ footer {
   position: fixed;
   inset: auto calc(var(--edge) + 10.5px) var(--lift);
   height: var(--bar);
-  padding-inline: clamp(17px, .75vw + 7px, 25px);
+  --pad: clamp(24px, .75vw + 14px, 32px);
+  --gap: calc(var(--edge) + 6px);
+  padding-inline: var(--pad);
   display: flex;
   align-items: center;
-  gap: var(--edge);
+  gap: var(--gap);
   border-radius: clamp(7px, .6vw, 12px);
   z-index: 1;
 }
-body:has(#project:not([hidden])) footer:not(.expanded) {
+body:has(#project:not([hidden])) footer {
   inset-inline: 0;
   margin-inline: auto;
   width: calc(100% - 2 * var(--edge) - 21px);
-  interpolate-size: allow-keywords;
-  transition: width .42s cubic-bezier(.22, .65, .25, 1);
+  transition: width .6s cubic-bezier(.4, 0, .2, 1);
 }
-body:has(#project:not([hidden])) footer.compact:not(.expanded) { width: max-content }
-.compact .menu { flex: 1 1 auto }
-.compact .toggle[aria-expanded=true] .current { display: block }
-body:has(#home[hidden]) footer:not(.expanded) {
-  background: white;
-  box-shadow: 0 3px 24px #14151014, 0 1px 5px #14151009;
+body:has(#project:not([hidden])) footer.compact {
+  width: calc(var(--labels) + var(--gap) + 2 * var(--pad));
+}
+body:has(#home[hidden]) footer {
+  background: var(--paper);
+  box-shadow: var(--shadow);
 }
 .brand {
   text-transform: none;
@@ -93,7 +96,7 @@ body:has(#home[hidden]) footer:not(.expanded) {
   display: flex;
   flex-direction: row-reverse;
   align-items: center;
-  font-size: calc(var(--logo-size) * .8);
+  font-size: var(--title-size);
   line-height: 1.1;
 }
 .toggle {
@@ -102,7 +105,7 @@ body:has(#home[hidden]) footer:not(.expanded) {
   justify-content: flex-end;
   gap: .75em;
   min-width: 44px;
-  max-width: 100%;
+  flex: none;
   min-height: 44px;
   padding: 0;
   border: none;
@@ -112,68 +115,88 @@ body:has(#home[hidden]) footer:not(.expanded) {
   text-transform: inherit;
   cursor: pointer;
 }
-.current { text-align: right; white-space: nowrap }
+.preview {
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+  font-size: var(--title-size);
+  pointer-events: none;
+  opacity: 0;
+}
+.current, .preview, .brand { white-space: nowrap; transition: opacity .25s ease }
+.previewing .preview { opacity: 1 }
+.preview span { animation: appear .5s ease }
+.previewing .current, .toggle[aria-expanded=true] .current { opacity: 0 }
+@media (max-width: 550px) {
+  .previewing .brand { opacity: 0; pointer-events: none }
+}
 .toggle svg { flex: none; width: 14px }
-.toggle path, .toggle[aria-expanded=true] circle, .toggle[aria-expanded=true] .current { display: none }
+.toggle path, .toggle[aria-expanded=true] circle { display: none }
 .toggle[aria-expanded=true] path { display: block }
+
 #sections {
   position: absolute;
-  bottom: calc(100% + 6px);
+  bottom: calc(100% + 8px);
   right: 0;
   display: flex;
   flex-direction: column;
-  align-items: flex-end;
-  padding: .6em 1em;
+  align-items: center;
+  min-width: 13em;
+  padding: 1.2em;
+  gap: .25em;
   white-space: nowrap;
   font-size: clamp(16px, 1.2vw, 24px);
-  max-height: calc(100dvh - var(--foot));
+  max-height: calc(100dvh - var(--foot) - 8px);
   overflow-y: auto;
-  background: white;
+  background: var(--paper);
   border-radius: 9px;
-  animation: unfold .28s ease-out;
+  box-shadow: var(--shadow);
+  visibility: hidden;
+  opacity: 0;
+  transform: translateY(12px) scaleY(.88);
+  transform-origin: bottom;
+  clip-path: inset(100% -40px -40px);
+  transition: opacity .35s ease, transform .5s ease, clip-path .5s ease, visibility .5s;
 }
-@keyframes unfold {
-  from { transform: translateY(10px); opacity: 0 }
-  to { transform: translateY(0); opacity: 1 }
+#sections:not([inert]) {
+  visibility: visible;
+  opacity: 1;
+  transform: none;
+  clip-path: inset(-40px);
 }
 #sections a { padding-block: .5em }
+#sections a:first-child { margin-bottom: .6em }
 #sections a:last-child { margin-top: 1em }
 #sections [aria-current] { text-decoration: underline }
 
 body:has(footer.expanded) { overflow: hidden }
-footer.expanded {
-  background: white;
-  inset: 0;
-  height: auto;
-  padding: 0;
-  border-radius: 0;
-  box-shadow: none;
-  overflow-y: auto;
-  align-items: flex-start;
-}
-.expanded .brand { display: none }
-.expanded .menu { min-height: 100%; justify-content: center }
 .expanded .toggle {
   position: fixed;
   top: max(10px, env(safe-area-inset-top));
   right: 10px;
   justify-content: center;
   z-index: 1;
-  background: white;
+  animation: appear .5s ease;
 }
-.expanded #sections {
-  position: static;
-  align-items: center;
-  max-height: none;
-  gap: clamp(0px, 1dvh, 12px);
-  font-size: clamp(21px, 2.9dvh, 30px);
-  padding-block: 60px;
-  animation: appear .2s ease-out;
-}
+.expanded .current { display: none }
 @keyframes appear { from { opacity: 0 } }
-.expanded #sections a { padding-block: .58em }
-.expanded #sections a:last-child { margin: 1em 0 0 }
-.expanded #sections a:first-child { margin-bottom: .6em }
+@media (max-width: 760px), (hover: none) and (max-width: 1024px) {
+  #sections {
+    position: fixed;
+    inset: 0;
+    justify-content: safe center;
+    max-height: none;
+    min-width: 0;
+    gap: clamp(0px, 1dvh, 12px);
+    font-size: clamp(21px, 2.9dvh, 30px);
+    padding-block: 60px;
+    border-radius: 0;
+    box-shadow: none;
+    transform: translateY(24px);
+    clip-path: inset(0);
+  }
+  #sections a { padding-block: .58em }
+}
 footer a:hover:not(.brand), .copy a:hover { text-decoration: underline }
 
 /* Preload the photographs behind the wordmark without exposing project links. */
@@ -246,13 +269,14 @@ footer a:hover:not(.brand), .copy a:hover { text-decoration: underline }
   background: var(--dot) left top, var(--dot) right top, var(--dot) left bottom, var(--dot) right bottom;
   background-size: 2px 2px;
   background-repeat: no-repeat;
+  transition: filter .5s ease, opacity .5s ease;
 }
 .tile img { position: absolute; inset: 0; height: 100%; opacity: 0; transition: opacity .085s }
 .tile.ready img { opacity: 1 }
 .tile:not(.ready) { pointer-events: none }
-@media (hover: hover) {
-  .grid:has(.ready:hover) .ready:not(.related) { opacity: .16 }
-  .tile { transition: opacity .25s }
+.grid:has(.highlighted) .tile:not(.highlighted) {
+  filter: grayscale(1);
+  opacity: .76;
 }
 #bureau, #project { margin: calc(var(--edge) + 1.8em) var(--edge) calc(var(--foot) + var(--edge)) }
 #bureau > img { max-height: calc(100dvh - var(--foot) - 3 * var(--edge) - 1.8em) }
@@ -279,7 +303,7 @@ h1 { overflow-wrap: anywhere; font-size: clamp(25px, 3.4vw, 76px); line-height: 
   /* The logo, longest title and their gap take just under 14 logo ems.
      The remaining 109px includes the outer margins, padding, gap and icon. */
   :root { --bar: 52px; --logo-size: min(20px, (100vw - 109px) / 14) }
-  footer { border-radius: 12px }
+  footer { --pad: 17px; --gap: var(--edge); border-radius: 12px }
   .toggle svg { width: 18px }
   .caption { font-size: 13px }
   #bureau, .intro { grid-template-columns: 1fr; gap: 24px }
@@ -299,9 +323,9 @@ h1 { overflow-wrap: anywhere; font-size: clamp(25px, 3.4vw, 76px); line-height: 
 @media (max-height: 550px) and (orientation: landscape) {
   :root { --edge: 8px }
   .slide, .slide:nth-child(3n) { height: calc(100% - 2em) }
-  .expanded #sections { padding-block: 12px; gap: 0; font-size: 15px }
-  .expanded #sections a { padding-block: .4em }
-  .expanded #sections a:last-child { margin-top: .5em }
+  #sections { padding-block: 12px; gap: 0; font-size: 15px }
+  #sections a { padding-block: .4em }
+  #sections a:last-child { margin-top: .5em }
 }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important }
