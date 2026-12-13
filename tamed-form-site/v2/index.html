@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex,nofollow">
+  <title>tamed.form — бюро ландшафтной архитектуры</title>
+  <meta name="description" content="Общественные пространства, частные сады и культурные проекты бюро ландшафтной архитектуры tamed.form.">
+  <link rel="preload" href="circe.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="../../assets/tamed-form-site/nikolina-3.webp" as="image">
+  <link rel="stylesheet" href="portfolio.css">
+  <script type="module" src="portfolio.js"></script>
+</head>
+<body>
+  <main>
+    <section id="home" aria-label="Лента проектов" tabindex="0"></section>
+    <section id="works" hidden aria-label="Все проекты">
+      <div class="grid"></div>
+      <div class="label" aria-hidden="true"></div>
+    </section>
+    <article id="project" hidden></article>
+    <section id="bureau" hidden aria-label="Бюро">
+      <img src="../../assets/tamed-form-site/chaumont-4.webp" loading="lazy" alt="Сад бюро на фестивале в Шомон-сюр-Луар">
+      <div class="copy">
+        <h1>tamed.form — бюро ландшафтной архитектуры</h1>
+        <p>Мы работаем с общественными пространствами в городе, создаём частные сады за городом и участвуем в культурных проектах.</p>
+        <p>Нам интересно, как меняется сад с течением времени. Мы задаём ландшафту форму, оставляя растениям пространство для роста.</p>
+        <p>Бюро основала ландшафтный архитектор Мария Ашкова. Она разработала концепцию «Палисадника» у Дома культуры «ГЭС-2», занималась озеленением Парка Горького и Музея «Гараж», участвовала в восстановлении исторического огорода Дома Мельникова.</p>
+        <a href="tel:+79060923910">+7 906 092-39-10</a>
+      </div>
+    </section>
+  </main>
+  <footer>
+    <a class="brand" href="#home" aria-label="tamed.form — главная">tamed.form</a>
+    <div class="menu">
+      <button class="toggle" type="button" aria-expanded="false" aria-controls="sections">
+        <span class="current"></span>
+        <svg width="20" height="20" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+          <circle cx="4" cy="4" r="3"/><circle cx="16" cy="4" r="3"/>
+          <circle cx="4" cy="16" r="3"/><circle cx="16" cy="16" r="3"/>
+        </svg>
+      </button>
+      <nav id="sections" aria-label="Разделы" hidden>
+        <a href="#works">Все проекты</a>
+        <a href="#landscape">Ландшафт</a>
+        <a href="#gardens">Сады</a>
+        <a href="#culture">Культура</a>
+        <a href="#bureau">О бюро</a>
+      </nav>
+    </div>
+  </footer>
+  <noscript><a href="../projects.html">Смотреть все проекты</a></noscript>
+</body>
+</html>

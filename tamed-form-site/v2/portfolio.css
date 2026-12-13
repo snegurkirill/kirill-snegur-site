@@ -1,0 +1,222 @@
+@font-face {
+  font-family: Circe;
+  src: url(circe.woff2) format("woff2");
+  font-display: swap;
+}
+@font-face {
+  font-family: "EB Garamond";
+  src: url(eb-garamond-latin-400-normal.woff2) format("woff2");
+  font-display: swap;
+}
+@font-face {
+  font-family: "EB Garamond";
+  src: url(eb-garamond-cyrillic-400-normal.woff2) format("woff2");
+  unicode-range: U+0301,U+0400-045F,U+0490-0491,U+04B0-04B1,U+2116;
+  font-display: swap;
+}
+:root {
+  --edge: clamp(12px, 1.18vw, 32px);
+  --foot: max(72px, 11dvh);
+  --head: var(--edge);
+  --soft: #696c62;
+}
+* { box-sizing: border-box }
+[hidden] { display: none !important }
+body {
+  margin: 0;
+  color: #141510;
+  background: white;
+  font: 400 clamp(15px, 1.13vw, 24px)/1.28 "EB Garamond", Georgia, serif;
+
+}
+a { color: inherit; text-decoration: none; text-underline-offset: .15em }
+h1, p { margin: 0; font-weight: 400 }
+img { display: block; width: 100%; object-fit: cover }
+:focus-visible { outline: 1px solid; outline-offset: 3px }
+footer {
+  position: fixed;
+  inset: auto 0 0;
+  height: var(--foot);
+  padding: 0 var(--edge) var(--edge);
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  background: white;
+  z-index: 1;
+}
+.brand {
+  font: 400 clamp(36px, 3.8vw, 96px)/.73 Circe, sans-serif;
+  letter-spacing: -.065em;
+}
+.menu { position: relative; min-width: 0; font-size: clamp(20px, 1.65vw, 34px) }
+.toggle {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: .6em;
+  max-width: 100%;
+  min-width: 44px;
+  min-height: 44px;
+  margin: -10px 0;
+  padding: 0;
+  border: none;
+  background: none;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+.current { overflow: hidden; white-space: nowrap; text-overflow: ellipsis }
+.toggle svg { flex: none; transition: transform .24s }
+.toggle[aria-expanded=true] svg { transform: rotate(45deg) }
+#sections {
+  position: absolute;
+  bottom: calc(100% + 14px);
+  right: calc(-1 * var(--edge));
+  display: grid;
+  padding: .8em var(--edge) .9em 1.3em;
+  background: white;
+  text-align: right;
+  white-space: nowrap;
+}
+#sections a { padding-block: .22em }
+#sections a:last-child { margin-top: .8em }
+#sections [aria-current] { text-decoration: underline }
+footer a:hover:not(.brand), .copy a:hover, .end a:hover, .back:hover { text-decoration: underline }
+
+/* Free-scrolling exhibition strip, with a larger interval between groups. */
+#home {
+  display: flex;
+  align-items: flex-start;
+  height: calc(100dvh - var(--foot));
+  overflow: auto hidden;
+  padding: var(--edge);
+  gap: var(--edge);
+  scrollbar-width: none;
+  user-select: none;
+  overscroll-behavior-x: contain;
+}
+#home::-webkit-scrollbar { display: none }
+#home:focus { outline: none }
+.slide { flex: none; height: calc(100% - 9dvh); position: relative; -webkit-user-drag: none }
+.slide:nth-child(3n) { height: calc(100% - 1.6em); margin-left: 5.8vw }
+.slide:nth-child(3n+1):not(:first-child) { margin-left: 3.2vw }
+.slide img { height: 100%; width: auto; aspect-ratio: 4/5; pointer-events: none }
+.slide:nth-child(3n) img { aspect-ratio: 1.25 }
+.slide:nth-child(4n) img { aspect-ratio: .74 }
+.caption {
+  display: flex;
+  gap: 1.2em;
+  justify-content: center;
+  margin-top: .55em;
+  text-transform: uppercase;
+  font-size: .96em;
+}
+#home.dragging, #home.dragging .slide { cursor: grabbing }
+#home.dragging .slide::after { display: none }
+
+/* Each category has three photographs per project. Fit complete rows at every width. */
+#works { padding: var(--edge) var(--edge) var(--foot) }
+.grid {
+  --cols: 9;
+  --rows: 4;
+  display: grid;
+  grid-template-columns: repeat(var(--cols), minmax(0, 1fr));
+  grid-template-rows: repeat(var(--rows), minmax(0, 1fr));
+  height: calc(100dvh - var(--foot) - var(--edge) - 6dvh);
+  gap: var(--edge);
+}
+.grid[data-section=landscape] { --cols: 5; --rows: 3 }
+.grid[data-section=gardens] { --cols: 6; --rows: 2 }
+.grid[data-section=culture] { --cols: 3; --rows: 3 }
+.tile {
+  position: relative;
+  --dot: radial-gradient(circle, #323329 1.3px, transparent 1.7px);
+  background: var(--dot) left top, var(--dot) right top, var(--dot) left bottom, var(--dot) right bottom;
+  background-size: 4px 4px;
+  background-repeat: no-repeat;
+}
+.tile img { position: absolute; inset: 0; height: 100%; opacity: 0; transition: opacity .12s }
+.tile.ready img { opacity: 1 }
+.tile:not(.ready) { pointer-events: none }
+.label {
+  height: 6dvh;
+  display: grid;
+  place-items: center;
+  text-align: center;
+  text-transform: uppercase;
+}
+@media (hover: hover) {
+  .slide:hover::after {
+    content: 'Смотреть →';
+    position: absolute;
+    top: var(--y,50%);
+    left: var(--x,50%);
+    transform: translate(-50%, -50%);
+    pointer-events: none;
+    color: white;
+    mix-blend-mode: difference;
+    text-transform: uppercase;
+    white-space: nowrap;
+  }
+  .slide:hover { cursor: none }
+  .slide:hover::after { text-shadow: 0 1px 5px #0006 }
+  .grid:has(.ready:hover) .ready:not(.related) { opacity: .16 }
+  .tile { transition: opacity .25s }
+}
+#bureau, #project { margin: calc(var(--edge) + 1.8em) var(--edge) calc(var(--foot) + var(--edge)) }
+#bureau > img { max-height: calc(100dvh - var(--foot) - 3 * var(--edge) - 1.8em) }
+#bureau, .intro { display: grid; grid-template-columns: 1fr 1fr; gap: 6vw; align-items: center }
+#bureau > img { height: calc(100svh - var(--head) - var(--edge)); min-height: 540px }
+.copy { max-width: 34em; font-size: clamp(18px, 1.45vw, 28px); padding: 2em var(--edge) 3em 0 }
+h1 { font-size: clamp(32px, 3.4vw, 76px); line-height: 1.05; letter-spacing: -.045em }
+.copy p, .copy a { margin-top: 1em }
+.copy a { display: inline-block; text-decoration: underline }
+.intro { align-items: start; margin: 6vh 0 }
+.intro .copy { padding-block: 0 }
+.intro p:first-child { margin: 0 }
+.intro .meta { margin-top: 1em; max-width: 30em; line-height: 1.45 }
+.gallery { display: grid; grid-template-columns: repeat(2, 1fr); gap: var(--edge); align-items: center }
+.gallery img:first-child, .gallery img:last-child:nth-child(even) { grid-column: 1/-1; max-height: 90vh; object-fit: contain }
+.back { display: inline-block; margin-top: 1.6em }
+.end { display: flex; justify-content: space-between; padding-block: 3em }
+@media (max-aspect-ratio: 6/5) {
+  .grid { --cols: 6; --rows: 6 }
+  .grid[data-section=landscape] { --cols: 3; --rows: 5 }
+  .grid[data-section=gardens] { --cols: 4; --rows: 3 }
+  .slide img { max-width: 72vw }
+  .slide { height: calc(100% - 2em) }
+}
+@media (max-width: 760px) {
+  :root { --foot: 74px }
+  footer { gap: 12px; padding-bottom: 18px }
+  .brand { font-size: clamp(30px, 9vw, 38px) }
+  .menu { font-size: 18px }
+  #sections a { padding-block: .52em }
+  #home { scroll-snap-type: x proximity; scroll-padding-left: var(--edge) }
+  .caption { font-size: 13px }
+  #bureau, .intro { grid-template-columns: 1fr; gap: 24px }
+  #bureau > img { height: 48vh; min-height: 0 }
+  .copy { padding: 0 0 2em; max-width: none }
+  .gallery { grid-template-columns: 1fr }
+  .intro { margin: 3vh 0 }
+  .back { margin: 0 0 1.4em }
+}
+@media (max-width: 760px) and (orientation: portrait) {
+  .slide, .slide:nth-child(3n) { height: calc(100% - 2em); scroll-snap-align: start }
+  .slide img { width: 82vw; max-width: none }
+  .slide:nth-child(3n) img { width: 90vw }
+  #works { --edge: 7px }
+  .grid { --cols: 4; --rows: 9; height: calc(100dvh - var(--foot) - var(--edge)) }
+  .grid[data-section=gardens] { --cols: 3; --rows: 4 }
+  .label { display: none }
+}
+@media (max-height: 550px) and (orientation: landscape) {
+  :root { --foot: 60px; --edge: 8px }
+  footer { padding-bottom: 14px }
+  .slide, .slide:nth-child(3n) { height: calc(100% - 2em) }
+  #sections { max-height: calc(100dvh - 60px); overflow-y: auto }
+  #sections a { padding-block: .27em }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important }
+}
