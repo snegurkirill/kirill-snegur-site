@@ -24,7 +24,7 @@
   --edge: clamp(12px, 1.18vw, 32px);
   --lift: calc(10px + var(--edge) + env(safe-area-inset-bottom, 0px));
   --bar: clamp(25px, 2.6vw - 6px, 48px);
-  --nav-size: clamp(17px, 1.675vw, 39px);
+  --logo-size: clamp(17px, 1.675vw, 39px);
   --foot: calc(var(--bar) + var(--lift) + var(--edge));
   --head: var(--edge);
   --soft: #696c62;
@@ -69,7 +69,7 @@ body:has(#home[hidden]) footer:not(.expanded) {
 }
 .brand {
   text-transform: none;
-  font: 400 var(--nav-size)/1 Circe, sans-serif;
+  font: 400 var(--logo-size)/1 Circe, sans-serif;
   letter-spacing: -.035em;
   padding-top: .08em;
 }
@@ -93,7 +93,7 @@ body:has(#home[hidden]) footer:not(.expanded) {
   display: flex;
   flex-direction: row-reverse;
   align-items: center;
-  font-size: var(--nav-size);
+  font-size: calc(var(--logo-size) * .8);
   line-height: 1.1;
 }
 .toggle {
@@ -112,7 +112,7 @@ body:has(#home[hidden]) footer:not(.expanded) {
   text-transform: inherit;
   cursor: pointer;
 }
-.current { text-align: right; text-wrap: balance }
+.current { text-align: right; white-space: nowrap }
 .toggle svg { flex: none; width: 14px }
 .toggle path, .toggle[aria-expanded=true] circle, .toggle[aria-expanded=true] .current { display: none }
 .toggle[aria-expanded=true] path { display: block }
@@ -276,10 +276,10 @@ h1 { overflow-wrap: anywhere; font-size: clamp(25px, 3.4vw, 76px); line-height: 
   .slide { height: calc(100% - 2em) }
 }
 @media (max-width: 760px) {
-  :root { --bar: 52px; --nav-size: clamp(16px, 5vw, 23px) }
+  /* The logo, longest title and their gap take just under 14 logo ems.
+     The remaining 109px includes the outer margins, padding, gap and icon. */
+  :root { --bar: 52px; --logo-size: min(20px, (100vw - 109px) / 14) }
   footer { border-radius: 12px }
-  /* Reserve room for the longest title and scale both labels together. */
-  body:has(#project:not([hidden])) footer { --nav-size: min(23px, (100vw - 109px) / 16.3) }
   .toggle svg { width: 18px }
   .caption { font-size: 13px }
   #bureau, .intro { grid-template-columns: 1fr; gap: 24px }
