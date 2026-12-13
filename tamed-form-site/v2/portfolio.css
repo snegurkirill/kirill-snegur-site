@@ -23,7 +23,7 @@
 :root {
   --edge: clamp(12px, 1.18vw, 32px);
   --lift: calc(10px + var(--edge) + env(safe-area-inset-bottom, 0px));
-  --bar: clamp(62px, 5.2vw, 108px);
+  --bar: clamp(31px, 2.6vw, 54px);
   --foot: calc(var(--bar) + var(--lift) + var(--edge));
   --head: var(--edge);
   --soft: #696c62;
@@ -43,20 +43,22 @@ img { display: block; width: 100%; object-fit: cover }
 :focus-visible { outline: 1px solid; outline-offset: 3px }
 footer {
   position: fixed;
-  inset: auto var(--edge) var(--lift);
+  inset: auto calc(var(--edge) + 18.5px) var(--lift);
   height: var(--bar);
-  padding-inline: clamp(14px, 1.5vw, 36px);
+  padding-inline: clamp(10px, .75vw, 18px);
   display: flex;
   align-items: center;
   gap: var(--edge);
-  background: white;
-  border-radius: clamp(12px, 1.2vw, 24px);
-  box-shadow: 0 3px 24px #14151014, 0 1px 5px #14151009;
+  border-radius: clamp(7px, .6vw, 12px);
   z-index: 1;
+}
+footer.over-photo:not(.expanded) {
+  background: white;
+  box-shadow: 0 3px 24px #14151014, 0 1px 5px #14151009;
 }
 .brand {
   text-transform: none;
-  font: 400 clamp(34px, 3.35vw, 78px)/1 Circe, sans-serif;
+  font: 400 clamp(17px, 1.675vw, 39px)/1 Circe, sans-serif;
   letter-spacing: -.035em;
   padding-top: .08em;
 }
@@ -80,7 +82,7 @@ footer {
   display: flex;
   flex-direction: row-reverse;
   align-items: center;
-  font-size: clamp(16px, 1.32vw, 28px);
+  font-size: clamp(14px, 1.04vw, 21px);
   line-height: 1.1;
 }
 .toggle {
@@ -100,28 +102,36 @@ footer {
   cursor: pointer;
 }
 .current { text-align: right; text-wrap: balance }
-.toggle svg { flex: none }
+.toggle svg { flex: none; width: 14px }
 .toggle path, .toggle[aria-expanded=true] circle, .toggle[aria-expanded=true] .current { display: none }
 .toggle[aria-expanded=true] path { display: block }
 #sections {
+  position: absolute;
+  bottom: calc(100% + 6px);
+  right: 0;
   display: flex;
-  align-items: center;
-  flex: none;
-  gap: clamp(18px, 2vw, 50px);
+  flex-direction: column;
+  align-items: flex-end;
+  padding: .6em 1em;
   white-space: nowrap;
-  animation: unfold .32s ease-out;
+  font-size: clamp(16px, 1.2vw, 24px);
+  max-height: calc(100dvh - var(--foot));
+  overflow-y: auto;
+  background: white;
+  border-radius: 9px;
+  animation: unfold .28s ease-out;
 }
 @keyframes unfold {
-  from { clip-path: inset(0 0 0 100%); opacity: 0 }
-  to { clip-path: inset(0); opacity: 1 }
+  from { transform: translateY(10px); opacity: 0 }
+  to { transform: translateY(0); opacity: 1 }
 }
-#sections a { padding-block: .6em }
-#sections a:last-child { margin-left: 1em }
+#sections a { padding-block: .5em }
+#sections a:last-child { margin-top: 1em }
 #sections [aria-current] { text-decoration: underline }
 
-/* Switch to the full list if the natural width of the row exceeds the available space. */
 body:has(footer.expanded) { overflow: hidden }
 footer.expanded {
+  background: white;
   inset: 0;
   height: auto;
   padding: 0;
@@ -141,18 +151,19 @@ footer.expanded {
   background: white;
 }
 .expanded #sections {
-  flex-direction: column;
+  position: static;
+  align-items: center;
+  max-height: none;
   gap: clamp(0px, 1dvh, 12px);
-  font-size: clamp(18px, 2.45dvh, 28px);
+  font-size: clamp(21px, 2.9dvh, 30px);
   padding-block: 60px;
   animation: appear .2s ease-out;
 }
 @keyframes appear { from { opacity: 0 } }
 .expanded #sections a { padding-block: .58em }
-.expanded #sections a:is(:first-child, :nth-child(2), :last-child) { font-size: 1.52em }
 .expanded #sections a:last-child { margin: 1em 0 0 }
 .expanded #sections a:first-child { margin-bottom: .6em }
-footer a:hover:not(.brand), .copy a:hover, .end a:hover, .back:hover { text-decoration: underline }
+footer a:hover:not(.brand), .copy a:hover, .end a:hover { text-decoration: underline }
 
 /* Preload the photographs behind the wordmark without exposing project links. */
 .opening footer {
@@ -162,7 +173,8 @@ footer a:hover:not(.brand), .copy a:hover, .end a:hover, .back:hover { text-deco
   border-radius: 0;
   box-shadow: none;
 }
-.opening .brand { font-size: clamp(42px, 10vw, 150px) }
+.opening .brand { font-size: clamp(42px, 5vw, 75px) }
+@media (max-width: 760px) { .opening .brand { font-size: clamp(42px, 10vw, 76px) } }
 .opening .menu { display: none }
 .opening #home { opacity: 0 }
 #home { transition: opacity .38s ease-out }
@@ -194,6 +206,11 @@ footer a:hover:not(.brand), .copy a:hover, .end a:hover, .back:hover { text-deco
   margin-top: .55em;
   text-transform: uppercase;
   font-size: .96em;
+}
+.caption span { display: none }
+@media (hover: none), (max-width: 760px) {
+  .caption span { display: inline }
+  .caption { gap: .75em; white-space: nowrap }
 }
 #home.dragging, #home.dragging .slide { cursor: grabbing }
 #home.dragging .slide::after { display: none }
@@ -229,23 +246,26 @@ footer a:hover:not(.brand), .copy a:hover, .end a:hover, .back:hover { text-deco
   text-align: center;
   text-transform: uppercase;
 }
-@media (hover: hover) {
+@media (hover: hover) and (min-width: 761px) {
   .slide:hover::after {
-    content: 'Смотреть →';
+    content: attr(data-title);
     position: fixed;
     top: var(--y,-100px);
-    left: var(--x,50%);
+    left: clamp(6.5em, var(--x,50%), 100vw - 6.5em);
     transform: translate(-50%, -50%);
     pointer-events: none;
     color: white;
-    mix-blend-mode: difference;
+    font-size: 1.1em;
     text-transform: uppercase;
     white-space: nowrap;
   }
   .slide:hover { cursor: none }
-  .slide:hover::after { text-shadow: 0 1px 5px #0006 }
+  .slide:hover::after { text-shadow: 0 1px 4px #0009 }
   .grid:has(.ready:hover) .ready:not(.related) { opacity: .16 }
   .tile { transition: opacity .25s }
+}
+#bureau .copy, .intro, .end {
+  mask-image: linear-gradient(black calc(var(--cutoff, 120%) - 22px), transparent var(--cutoff, 120%));
 }
 #bureau, #project { margin: calc(var(--edge) + 1.8em) var(--edge) calc(var(--foot) + var(--edge)) }
 #bureau > img { max-height: calc(100dvh - var(--foot) - 3 * var(--edge) - 1.8em) }
@@ -261,8 +281,7 @@ h1 { overflow-wrap: anywhere; font-size: clamp(25px, 3.4vw, 76px); line-height: 
 .intro .meta { margin-top: 1em; max-width: 30em; line-height: 1.45 }
 .gallery { display: grid; grid-template-columns: repeat(2, 1fr); gap: var(--edge); align-items: center }
 .gallery img:first-child, .gallery img:last-child:nth-child(even) { grid-column: 1/-1; max-height: 90vh; object-fit: contain }
-.back { display: inline-block; margin-top: 1.6em }
-.end { display: flex; justify-content: space-between; padding-block: 3em }
+.end { display: flex; justify-content: flex-end; padding-block: 3em }
 @media (max-aspect-ratio: 6/5) {
   .grid { --cols: 6; --rows: 6 }
   .grid[data-section=landscape] { --cols: 3; --rows: 5 }
@@ -272,10 +291,10 @@ h1 { overflow-wrap: anywhere; font-size: clamp(25px, 3.4vw, 76px); line-height: 
 }
 @media (max-width: 760px) {
   :root { --bar: 58px }
-  .brand { font-size: clamp(25px, 7.6vw, 36px) }
+  footer { border-radius: 12px }
+  .brand { font-size: clamp(23px, 7.2vw, 36px) }
   .menu { font-size: clamp(12px, 3.45vw, 16px) }
   .toggle svg { width: 18px }
-  .end { gap: 1em }
   .end a:last-child { text-align: right }
   .caption { font-size: 13px }
   #bureau, .intro { grid-template-columns: 1fr; gap: 24px }
@@ -283,7 +302,6 @@ h1 { overflow-wrap: anywhere; font-size: clamp(25px, 3.4vw, 76px); line-height: 
   .copy { padding: 0 0 2em; max-width: none; font-size: 16px; overflow-wrap: anywhere }
   .gallery { grid-template-columns: 1fr }
   .intro { margin: 3vh 0 }
-  .back { margin: 0 0 1.4em }
 }
 @media (max-width: 760px) and (orientation: portrait) {
   .slide, .slide:nth-child(3n) { height: calc(100% - 2em); scroll-snap-align: start }
@@ -295,7 +313,7 @@ h1 { overflow-wrap: anywhere; font-size: clamp(25px, 3.4vw, 76px); line-height: 
   .label { display: none }
 }
 @media (max-height: 550px) and (orientation: landscape) {
-  :root { --bar: 48px; --edge: 8px }
+  :root { --edge: 8px }
   .slide, .slide:nth-child(3n) { height: calc(100% - 2em) }
   .expanded #sections { padding-block: 12px; gap: 0; font-size: 15px }
   .expanded #sections a { padding-block: .4em }
