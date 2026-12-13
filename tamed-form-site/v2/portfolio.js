@@ -164,9 +164,6 @@ function displayWorks(page) {
 }
 
 function displayProject(project) {
-  const group = categories[activeGrid] === project.category ? project.category : null;
-  const list = group ? projects.filter(p => p.category === group) : projects;
-  const next = list[(list.indexOf(project) + 1) % list.length];
   $('#project').innerHTML = `
     <div class="intro">
       <div>
@@ -178,40 +175,13 @@ function displayProject(project) {
     <div class="gallery">
       ${[project.cover, ...project.photos].map(name =>
         `<img src="${asset(name)}" alt="${project.title}" loading="lazy">`).join('')}
-    </div>
-    <div class="end"><a href="#${next.slug}">${next.title} →</a></div>`;
+    </div>`;
 }
 
 const toggle = $('.toggle');
 const sections = $('#sections');
 const footer = $('footer');
 const mobile = matchMedia('(max-width: 760px), (hover: none) and (max-width: 1024px)');
-
-// The home strip and contact sheet end above the footer. Only long pages can overlap it.
-function updateBackdrop() {
-  if (footer.classList.contains('expanded')) return;
-  const bar = footer.getBoundingClientRect();
-  // Fade scrolling copy just above the controls, without drawing a panel over it.
-  for (const block of document.querySelectorAll('#bureau:not([hidden]) .copy, #project:not([hidden]) .intro, #project:not([hidden]) .end')) {
-    const cutoff = bar.top - block.getBoundingClientRect().top;
-    block.style.setProperty('--cutoff', cutoff + 'px');
-  }
-  const images = document.querySelectorAll('#bureau:not([hidden]) img, #project:not([hidden]) img');
-  const overlap = [...images].some(image => {
-    if (!image.naturalWidth) return false;
-    const rect = image.getBoundingClientRect();
-    return rect.top < bar.bottom && rect.bottom > bar.top && rect.left < bar.right && rect.right > bar.left;
-  });
-  footer.classList.toggle('over-photo', overlap);
-}
-window.addEventListener('scroll', updateBackdrop, {passive: true});
-window.addEventListener('resize', updateBackdrop);
-const layoutObserver = new ResizeObserver(updateBackdrop);
-layoutObserver.observe($('#project'));
-layoutObserver.observe($('#bureau'));
-document.addEventListener('load', event => {
-  if (event.target.matches?.('#bureau img, #project img')) updateBackdrop();
-}, true);
 
 function fitMenu() {
   if (sections.hidden) return;
@@ -224,7 +194,6 @@ function closeMenu() {
   footer.classList.remove('expanded');
   $('main').inert = false;
   toggle.setAttribute('aria-expanded', 'false');
-  updateBackdrop();
   updateFlow();
 }
 toggle.onclick = () => {

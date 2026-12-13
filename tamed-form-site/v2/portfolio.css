@@ -23,7 +23,8 @@
 :root {
   --edge: clamp(12px, 1.18vw, 32px);
   --lift: calc(10px + var(--edge) + env(safe-area-inset-bottom, 0px));
-  --bar: clamp(31px, 2.6vw, 54px);
+  --bar: clamp(25px, 2.6vw - 6px, 48px);
+  --nav-size: clamp(17px, 1.675vw, 39px);
   --foot: calc(var(--bar) + var(--lift) + var(--edge));
   --head: var(--edge);
   --soft: #696c62;
@@ -43,22 +44,22 @@ img { display: block; width: 100%; object-fit: cover }
 :focus-visible { outline: 1px solid; outline-offset: 3px }
 footer {
   position: fixed;
-  inset: auto calc(var(--edge) + 18.5px) var(--lift);
+  inset: auto calc(var(--edge) + 10.5px) var(--lift);
   height: var(--bar);
-  padding-inline: clamp(10px, .75vw, 18px);
+  padding-inline: clamp(17px, .75vw + 7px, 25px);
   display: flex;
   align-items: center;
   gap: var(--edge);
   border-radius: clamp(7px, .6vw, 12px);
   z-index: 1;
 }
-footer.over-photo:not(.expanded) {
+body:has(#home[hidden]) footer:not(.expanded) {
   background: white;
   box-shadow: 0 3px 24px #14151014, 0 1px 5px #14151009;
 }
 .brand {
   text-transform: none;
-  font: 400 clamp(17px, 1.675vw, 39px)/1 Circe, sans-serif;
+  font: 400 var(--nav-size)/1 Circe, sans-serif;
   letter-spacing: -.035em;
   padding-top: .08em;
 }
@@ -82,7 +83,7 @@ footer.over-photo:not(.expanded) {
   display: flex;
   flex-direction: row-reverse;
   align-items: center;
-  font-size: clamp(14px, 1.04vw, 21px);
+  font-size: var(--nav-size);
   line-height: 1.1;
 }
 .toggle {
@@ -163,7 +164,7 @@ footer.expanded {
 .expanded #sections a { padding-block: .58em }
 .expanded #sections a:last-child { margin: 1em 0 0 }
 .expanded #sections a:first-child { margin-bottom: .6em }
-footer a:hover:not(.brand), .copy a:hover, .end a:hover { text-decoration: underline }
+footer a:hover:not(.brand), .copy a:hover { text-decoration: underline }
 
 /* Preload the photographs behind the wordmark without exposing project links. */
 .opening footer {
@@ -264,9 +265,6 @@ footer a:hover:not(.brand), .copy a:hover, .end a:hover { text-decoration: under
   .grid:has(.ready:hover) .ready:not(.related) { opacity: .16 }
   .tile { transition: opacity .25s }
 }
-#bureau .copy, .intro, .end {
-  mask-image: linear-gradient(black calc(var(--cutoff, 120%) - 22px), transparent var(--cutoff, 120%));
-}
 #bureau, #project { margin: calc(var(--edge) + 1.8em) var(--edge) calc(var(--foot) + var(--edge)) }
 #bureau > img { max-height: calc(100dvh - var(--foot) - 3 * var(--edge) - 1.8em) }
 #bureau, .intro { display: grid; grid-template-columns: 1fr 1fr; gap: 6vw; align-items: center }
@@ -281,7 +279,6 @@ h1 { overflow-wrap: anywhere; font-size: clamp(25px, 3.4vw, 76px); line-height: 
 .intro .meta { margin-top: 1em; max-width: 30em; line-height: 1.45 }
 .gallery { display: grid; grid-template-columns: repeat(2, 1fr); gap: var(--edge); align-items: center }
 .gallery img:first-child, .gallery img:last-child:nth-child(even) { grid-column: 1/-1; max-height: 90vh; object-fit: contain }
-.end { display: flex; justify-content: flex-end; padding-block: 3em }
 @media (max-aspect-ratio: 6/5) {
   .grid { --cols: 6; --rows: 6 }
   .grid[data-section=landscape] { --cols: 3; --rows: 5 }
@@ -290,12 +287,11 @@ h1 { overflow-wrap: anywhere; font-size: clamp(25px, 3.4vw, 76px); line-height: 
   .slide { height: calc(100% - 2em) }
 }
 @media (max-width: 760px) {
-  :root { --bar: 58px }
+  :root { --bar: 52px; --nav-size: clamp(16px, 5vw, 23px) }
   footer { border-radius: 12px }
-  .brand { font-size: clamp(23px, 7.2vw, 36px) }
-  .menu { font-size: clamp(12px, 3.45vw, 16px) }
+  /* Reserve room for the longest title and scale both labels together. */
+  body:has(#project:not([hidden])) footer { --nav-size: min(23px, (100vw - 109px) / 16.3) }
   .toggle svg { width: 18px }
-  .end a:last-child { text-align: right }
   .caption { font-size: 13px }
   #bureau, .intro { grid-template-columns: 1fr; gap: 24px }
   #bureau > img { height: 48vh; min-height: 0 }
