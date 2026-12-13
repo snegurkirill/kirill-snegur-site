@@ -165,7 +165,6 @@ body:has(#home[hidden]) footer {
   clip-path: inset(-40px);
 }
 #sections a { padding-block: .5em }
-#sections a:first-child { margin-bottom: .6em }
 #sections a:last-child { margin-top: 1em }
 #sections [aria-current] { text-decoration: underline }
 
