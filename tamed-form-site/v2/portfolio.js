@@ -9,11 +9,13 @@ const grid = $('.grid');
 const categories = { landscape: 'Ландшафт', gardens: 'Сады', culture: 'Культура' };
 
 // Repeat the leading frames beyond the last project for a seamless return to the start.
-const slides = [...projects, ...projects.slice(0, 5)];
+const slides = [...projects, ...projects];
 slides.forEach((project, index) => {
   const slide = document.createElement('a');
   slide.className = 'slide';
   slide.href = '#' + project.slug;
+  const label = number(index % projects.length + 1);
+  slide.setAttribute('aria-label', label + ' — ' + project.title);
   slide.draggable = false;
   if (index >= projects.length) {
     slide.tabIndex = -1;
@@ -21,13 +23,12 @@ slides.forEach((project, index) => {
   }
   slide.innerHTML = `<img src="${asset(project.cover)}" alt="" draggable="false"
     loading="${index < 3 ? 'eager' : 'lazy'}">
-    <span class="caption"><span>( ${number(index % projects.length + 1)}/${projects.length} )</span>${project.title}</span>`;
-  slide.onpointermove = event => {
-    const rect = slide.getBoundingClientRect();
-    slide.style.setProperty('--x', event.clientX - rect.left + 'px');
-    slide.style.setProperty('--y', event.clientY - rect.top + 'px');
-  };
+    <span class="caption">${label}</span>`;
   home.append(slide);
+});
+home.addEventListener('pointermove', event => {
+  home.style.setProperty('--x', event.clientX + 'px');
+  home.style.setProperty('--y', event.clientY + 'px');
 });
 
 // Native horizontal scrolling handles touch and trackpads. Translate vertical mouse wheels.
@@ -69,31 +70,46 @@ function move(direction) {
   });
 }
 
-let advance;
-function scheduleSlide() {
-  clearTimeout(advance);
-  if (home.hidden || document.hidden || reducedMotion.matches || !sections.hidden) return;
-  advance = setTimeout(() => {
-    if (!drag && !home.matches(':active, :focus-visible, :has(:focus-visible)')) move(1);
-    scheduleSlide();
-  }, 4200);
+// Accumulate fractional pixels so the speed is independent of the display refresh rate.
+let frame;
+let lastTime;
+let fraction = 0;
+let resumeAt = 0;
+function flow(now) {
+  const dt = Math.min(now - lastTime, 80);
+  lastTime = now;
+  if (now >= resumeAt && !drag && !home.matches(':active, :focus-visible, :has(:focus-visible)')) {
+    const speed = Math.max(42, Math.min(115, home.clientWidth * .065));
+    fraction += speed * dt / 1000;
+    const pixels = Math.floor(fraction);
+    fraction -= pixels;
+    if (pixels) home.scrollLeft += pixels;
+  }
+  frame = requestAnimationFrame(flow);
+}
+function updateFlow() {
+  cancelAnimationFrame(frame);
+  if (home.hidden || home.inert || document.hidden || reducedMotion.matches || !sections.hidden) return;
+  lastTime = performance.now();
+  frame = requestAnimationFrame(flow);
+}
+function pauseForInput() {
+  resumeAt = performance.now() + 1600;
 }
 home.addEventListener('scroll', () => {
   const end = position(firstRepeat);
-  if (end && home.scrollLeft >= end - 1 && !drag) {
-    home.scrollLeft = Math.max(0, home.scrollLeft - end);
-  }
-  scheduleSlide();
+  if (end && home.scrollLeft >= end && !drag) home.scrollLeft -= end;
 }, {passive: true});
-for (const event of ['pointerdown', 'pointerup', 'wheel']) {
-  home.addEventListener(event, scheduleSlide, {passive: true});
+for (const event of ['pointerdown', 'pointerup', 'touchmove', 'touchend', 'wheel']) {
+  home.addEventListener(event, pauseForInput, {passive: true});
 }
-document.addEventListener('visibilitychange', scheduleSlide);
-reducedMotion.addEventListener('change', scheduleSlide);
+document.addEventListener('visibilitychange', updateFlow);
+reducedMotion.addEventListener('change', updateFlow);
 window.addEventListener('keydown', event => {
-  if (home.hidden || !sections.hidden || event.altKey || event.metaKey || event.ctrlKey) return;
+  if (home.hidden || home.inert || !sections.hidden || event.altKey || event.metaKey || event.ctrlKey) return;
   if (!['ArrowLeft', 'ArrowRight'].includes(event.key)) return;
   event.preventDefault();
+  pauseForInput();
   move(event.key === 'ArrowRight' ? 1 : -1);
 });
 
@@ -184,14 +200,14 @@ function closeMenu() {
   footer.classList.remove('expanded');
   $('main').inert = false;
   toggle.setAttribute('aria-expanded', 'false');
-  scheduleSlide();
+  updateFlow();
 }
 toggle.onclick = () => {
   if (!sections.hidden) return closeMenu();
   sections.hidden = false;
   toggle.setAttribute('aria-expanded', 'true');
   fitMenu();
-  scheduleSlide();
+  updateFlow();
 };
 sections.onclick = event => {
   if (!event.target.closest('a')) return;
@@ -217,38 +233,35 @@ const letters = [...brand.textContent].map(char => {
   return span;
 });
 brand.replaceChildren(...letters);
-const logoFonts = Promise.all([
-  document.fonts.load('40px Circe', brand.textContent),
-  document.fonts.load('700 40px "EB Garamond"', brand.textContent)
-]).catch(() => null);
-
-let logoRun = 0;
-async function animateLogo(onHome) {
-  const run = ++logoRun;
+// Only the initial visit to the homepage has an intro. Deep links and Back stay immediate.
+function finishIntro() {
+  if (!home.inert) return;
+  document.body.classList.remove('opening');
+  footer.inert = home.inert = false;
   for (const letter of letters) letter.classList.remove('serif');
-  if (reducedMotion.matches || !await logoFonts || run !== logoRun) return;
-  let start;
-  let lastIndex = -1;
-  const duration = onHome ? 5000 : 1000;
+  updateFlow();
+}
+function playIntro() {
+  document.body.classList.add('opening');
+  footer.inert = home.inert = true;
+  updateFlow();
+  const start = performance.now();
   let previous;
   function tick(now) {
-    if (run !== logoRun) return;
-    start ??= now;
-    const elapsed = now - start;
-    const playing = elapsed < duration && !reducedMotion.matches;
-    // One second across all ten glyphs (including the dot), then one second in Circe.
-    const index = Math.floor(elapsed % 2000 / 1000 * letters.length);
-    // If image decoding delayed a frame, catch up one glyph at a time.
-    lastIndex = Math.min(index, lastIndex + 1);
-    const next = playing ? letters[lastIndex] : null;
+    if (!home.inert) return;
+    const elapsed = Math.max(0, now - start);
+    if (elapsed >= 5000 || reducedMotion.matches) return finishIntro();
+    // A one-second pass, then a second in plain Circe. The last pass ends at 5s.
+    const phase = elapsed % 2000;
+    const next = phase < 1000 ? letters[Math.floor(phase * letters.length / 1000)] : null;
     if (previous !== next) {
       previous?.classList.remove('serif');
       next?.classList.add('serif');
       previous = next;
     }
-    if (playing) requestAnimationFrame(tick);
+    requestAnimationFrame(tick);
   }
-  requestAnimationFrame(tick);
+  tick(start);
 }
 
 function route() {
@@ -272,7 +285,8 @@ function route() {
   if (page === 'works') displayWorks(slug);
   if (page === 'home' || page === 'bureau') activeGrid = null;
   window.scrollTo(0, 0);
-  animateLogo(page === 'home');
+  finishIntro();
 }
 window.addEventListener('hashchange', route);
 route();
+if (!home.hidden && !reducedMotion.matches) playIntro();

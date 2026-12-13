@@ -154,6 +154,19 @@ footer.expanded {
 .expanded #sections a:first-child { margin-bottom: .6em }
 footer a:hover:not(.brand), .copy a:hover, .end a:hover, .back:hover { text-decoration: underline }
 
+/* Preload the photographs behind the wordmark without exposing project links. */
+.opening footer {
+  inset: 0;
+  height: auto;
+  justify-content: center;
+  border-radius: 0;
+  box-shadow: none;
+}
+.opening .brand { font-size: clamp(42px, 10vw, 150px) }
+.opening .menu { display: none }
+.opening #home { opacity: 0 }
+#home { transition: opacity .38s ease-out }
+
 /* Free-scrolling exhibition strip, with a larger interval between groups. */
 #home {
   display: flex;
@@ -219,8 +232,8 @@ footer a:hover:not(.brand), .copy a:hover, .end a:hover, .back:hover { text-deco
 @media (hover: hover) {
   .slide:hover::after {
     content: 'Смотреть →';
-    position: absolute;
-    top: var(--y,50%);
+    position: fixed;
+    top: var(--y,-100px);
     left: var(--x,50%);
     transform: translate(-50%, -50%);
     pointer-events: none;
@@ -264,7 +277,6 @@ h1 { overflow-wrap: anywhere; font-size: clamp(25px, 3.4vw, 76px); line-height: 
   .toggle svg { width: 18px }
   .end { gap: 1em }
   .end a:last-child { text-align: right }
-  #home { scroll-snap-type: x proximity; scroll-padding-left: var(--edge) }
   .caption { font-size: 13px }
   #bureau, .intro { grid-template-columns: 1fr; gap: 24px }
   #bureau > img { height: 48vh; min-height: 0 }
