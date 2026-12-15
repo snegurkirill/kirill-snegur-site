@@ -3,142 +3,173 @@
 (function () {
   var OS = window.OS, F = OS.filter;
   var $ = function (s) { return document.querySelector(s); };
-  var dialog = $('#fm'), trigger = $('#all'), body = $('#fm-body'), title = $('#fm-title');
-  var panel = dialog.querySelector('.fm__panel');
-  var overview = $('#fm-groups'), active = $('#fm-active'), options = $('#fm-options');
+  var dialog = $('#fm'), trigger = $('#all'), body = $('#fm-body'), count = $('#fm-count');
+  var active = $('#fm-active'), title = $('#fm-title'), options = $('#fm-options');
   var back = $('#fm-back'), reset = $('#fm-reset'), done = $('#fm-done');
-  var groups = F.groups.slice().reverse();
-  var group = null;
-  var choices = [];
-  var resizeAnimation = null;
+  var cloud = $('#fm-cloud'), group = null;
+  var names = { cat: 'категории', ind: 'отрасли', tech: 'технологии' };
 
-  function groupCircle(g, selected) {
-    var button = document.createElement('button');
-    button.type = 'button';
-    button.className = 'fm-circle fm-circle--group';
-    button.dataset.group = g.id;
-    button.style.setProperty('--extra', Math.max(0, selected.length - 1));
-
-    var summary = document.createElement('span');
-    summary.className = 'fm-circle__summary';
-    (selected.length ? selected : [{ name: 'Все' }]).forEach(function (opt) {
-      var label = document.createElement('span');
-      label.textContent = opt.name;
-      summary.appendChild(label);
-    });
-
-    button.append(document.createTextNode(g.name), summary);
-    button.addEventListener('click', function () { show(g); });
-    return button;
+  function button(className, label, onClick) {
+    var el = document.createElement('button');
+    el.type = 'button';
+    el.className = className;
+    el.textContent = label;
+    el.addEventListener('click', onClick);
+    return el;
   }
 
-  function renderGroups() {
-    var container = group ? active : overview;
-    container.replaceChildren();
-    groups.forEach(function (g) {
-      if (g === group) return;
-      var selected = F.selected(g);
-      if (!group || selected.length) container.appendChild(groupCircle(g, selected));
+  // У каждой компании свой элемент, чтобы при переходе между списками
+  // логотипы плавно перемещались с прежних мест.
+  var logos = OS.orgs.map(function (o) {
+    var el = button('fm-logo', '', function () {
+      close();
+      OS.go(o.id);
     });
-    active.hidden = !group || !active.childElementCount;
-  }
+    el.dataset.id = o.id;
+    el.title = o.c.name;
+    el.setAttribute('aria-label', o.c.name);
+    if (o.c.logo) {
+      var img = document.createElement('img');
+      img.alt = '';
+      img.src = o.c.logo;
+      el.appendChild(img);
+    } else {
+      el.textContent = o.c.name.replace(/[«»"]/g, '').slice(0, 3);
+    }
+    cloud.appendChild(el);
+    return el;
+  });
 
-  function updateOptions() {
-    if (!group) return;
-    var selected = new Set(F.selected(group).map(function (opt) { return opt.id; }));
-    choices.forEach(function (choice) {
-      var all = choice.id === null;
-      var pressed = all ? !selected.size : selected.has(choice.id);
-      choice.button.setAttribute('aria-pressed', String(pressed));
-      // Уже выбранное значение можно снять даже если совпадений больше нет.
-      choice.button.disabled = !all && !pressed && !choice.count;
-    });
-  }
+  function placeCloud() {
+    if (!dialog.open) return;
+    var w = cloud.clientWidth, h = cloud.clientHeight;
+    if (!w || !h) return;
+    var visible = logos.filter(function (el) { return !el.hidden; });
+    if (!visible.length) return;
 
-  function logoCluster(companies) {
-    var cluster = document.createElement('span');
-    cluster.className = 'fm-circle__logos';
-    cluster.setAttribute('aria-hidden', 'true');
-    var columns = Math.min(companies.length, Math.ceil(Math.sqrt(companies.length * 2)));
-    cluster.style.setProperty('--logo-columns', columns);
-    cluster.style.setProperty('--logo-rows', Math.ceil(companies.length / columns));
-    companies.forEach(function (o) {
-      var badge = document.createElement('span');
-      badge.className = 'fm-logo';
-      badge.title = o.c.name;
-      if (o.c.logo) {
-        var img = document.createElement('img');
-        img.src = o.c.logo;
-        img.alt = '';
-        img.loading = 'lazy';
-        badge.appendChild(img);
-      } else {
-        badge.textContent = o.c.name.replace(/[«»"]/g, '').slice(0, 3);
+    // Выбираем ближайшие к центру узлы шестиугольной сетки.
+    // При нехватке высоты растягиваем облако по горизонтали, затем уменьшаем шаг.
+    var slots = Math.min(logos.length, 3 * visible.length - 2);
+    var step = Math.min(36, w / 12, h);
+    var points = [];
+    while (true) {
+      var dy = step * Math.sqrt(3) / 2;
+      var stretch = Math.max(1, step * step * slots / (h * h));
+      points = [];
+      var rows = Math.floor((h - step) / (2 * dy));
+      var cols = Math.ceil(w / (2 * step));
+      for (var r = -rows; r <= rows; r++) {
+        for (var c = -cols; c <= cols; c++) {
+          var x = (c + (r % 2) / 2) * step, y = r * dy;
+          if (2 * Math.abs(x) + step <= w) {
+            points.push({ x: x, y: y, d: Math.hypot(x / stretch, y) });
+          }
+        }
       }
-      cluster.appendChild(badge);
+      if (points.length >= slots) break;
+      step *= .95;
+    }
+    points.sort(function (a, b) { return a.d - b.d; });
+    // Разреженная выборка оставляет воздух между оставшимися компаниями.
+    var positions = visible.map(function (_, i) {
+      return points[Math.floor(i * slots / visible.length)];
     });
-    return cluster;
+    positions.sort(function (a, b) { return a.y - b.y || a.x - b.x; });
+    cloud.style.setProperty('--diameter', step * .93 + 'px');
+    visible.forEach(function (el, i) {
+      var p = positions[i];
+      el.style.transform = 'translate(' + (w / 2 + p.x) + 'px,' + (h / 2 + p.y) + 'px) translate(-50%, -50%)';
+    });
+  }
+
+  new ResizeObserver(placeCloud).observe(cloud);
+
+  function renderActive() {
+    active.replaceChildren();
+    F.groups.forEach(function (g) {
+      F.selected(g).forEach(function (opt) {
+        var row = document.createElement('div');
+        row.className = 'fm-selected';
+        var label = 'В ' + names[g.id] + ': ' + opt.name;
+        var edit = g === group ? document.createElement('span') :
+          button('fm-selected__edit', '', function () { show(g); });
+        edit.textContent = label;
+        edit.dataset.group = g.id;
+        var remove = button('fm-selected__remove', '×', function () {
+          F.toggle(g.id, opt.id);
+          show(group);
+        });
+        remove.setAttribute('aria-label', 'Убрать фильтр «' + opt.name + '»');
+        row.append(edit, remove);
+        active.appendChild(row);
+      });
+    });
+    active.hidden = !active.childElementCount;
   }
 
   function renderOptions() {
     options.replaceChildren();
-    choices = [];
-    if (!group) return;
-    var matches = F.optionMatches(group);
-    group.opts.concat({ id: null, name: 'Все' }).forEach(function (opt) {
-      var button = document.createElement('button');
-      button.type = 'button';
-      button.className = 'fm-circle fm-circle--option';
-      var label = document.createElement('span');
-      label.className = 'fm-circle__label';
-      label.textContent = opt.name;
-      button.appendChild(label);
-      var companies = matches.get(opt.id);
-      var count = companies ? companies.length : 0;
-      if (companies) {
-        button.setAttribute('aria-label', opt.name + ' · ' + count + ' ' + OS.plural(count, 'компания', 'компании', 'компаний'));
-        if (count) button.appendChild(logoCluster(companies));
-      }
-      button.addEventListener('click', function () {
-        if (opt.id === null) F.clear(group.id);
-        else F.toggle(group.id, opt.id);
-        updateOptions();
-        if (button.disabled) title.focus({ preventScroll: true });
+    title.classList.toggle('is-overview', !group);
+    if (!group) {
+      title.textContent = 'Найти по:';
+      F.groups.forEach(function (g) {
+        if (F.selected(g).length) return;
+        var row = button('fm-row', g.name, function () { show(g); });
+        row.dataset.group = g.id;
+        options.appendChild(row);
       });
-      choices.push({ id: opt.id, count: count, button: button });
-      options.appendChild(button);
+      return;
+    }
+
+    title.textContent = 'По ' + names[group.id];
+    var matches = F.optionMatches(group);
+    var selected = F.selected(group);
+    group.opts.filter(function (opt) {
+      return !selected.includes(opt);
+    }).sort(function (a, b) {
+      return matches.get(b.id).length - matches.get(a.id).length;
+    }).forEach(function (opt) {
+      var n = matches.get(opt.id).length;
+      var row = button('fm-row', opt.name, function () {
+        F.toggle(group.id, opt.id);
+        close();
+      });
+      row.dataset.option = opt.id;
+      row.disabled = !n;
+      var total = document.createElement('span');
+      total.textContent = n;
+      row.appendChild(total);
+      options.appendChild(row);
     });
-    updateOptions();
   }
 
   function show(next, focusGroup) {
-    var animate = dialog.open && !OS.reduce;
-    var from = animate ? panel.offsetHeight : 0;
-    if (resizeAnimation) resizeAnimation.cancel();
+    var from = dialog.open ? body.offsetTop : 0;
     group = next;
-    title.textContent = group ? 'Найти по · ' + group.name : 'Найти по';
-    overview.hidden = !!group;
-    options.hidden = back.hidden = !group;
-    renderGroups();
+    back.hidden = !group;
+    renderActive();
     renderOptions();
+    title.hidden = !options.childElementCount;
+    logos.forEach(function (el) { el.hidden = !OS.ok(+el.dataset.id); });
     body.scrollTop = 0;
-    var to = panel.offsetHeight;
-    if (animate && from !== to) {
-      // Панель растёт от закреплённого края.
-      resizeAnimation = panel.animate([{ height: from + 'px' }, { height: to + 'px' }], {
-        duration: 380, easing: 'cubic-bezier(.22, 1, .36, 1)'
-      });
+    if (!dialog.open) return;
+    placeCloud();
+    if (!OS.reduce) {
+      body.animate([{ transform: 'translateY(' + (from - body.offsetTop) + 'px)', opacity: .4 },
+                    { transform: 'none', opacity: 1 }],
+        { duration: 480, easing: 'cubic-bezier(.22, 1, .36, 1)' });
     }
-    var focus = focusGroup && overview.querySelector('[data-group="' + focusGroup + '"]');
-    if (dialog.open) (focus || title).focus({ preventScroll: true });
+    var focus = focusGroup && body.querySelector('[data-group="' + focusGroup + '"]');
+    if (focus) focus.focus();
+    else count.focus({ preventScroll: true });
   }
 
   function open(groupId) {
-    var next = groups.find(function (g) { return g.id === groupId; }) || null;
-    show(next);
+    show(F.groups.find(function (g) { return g.id === groupId; }) || null);
     if (!dialog.open) {
       dialog.showModal();
-      title.focus({ preventScroll: true });
+      placeCloud();
+      count.focus({ preventScroll: true });
     }
     trigger.setAttribute('aria-expanded', 'true');
   }
@@ -154,7 +185,7 @@
   back.addEventListener('click', function () { show(null, group.id); });
   reset.addEventListener('click', function () {
     F.reset();
-    show(group);
+    show(null);
   });
   dialog.addEventListener('cancel', function (e) {
     e.preventDefault();

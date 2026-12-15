@@ -81,8 +81,8 @@
   // должны выполняться все условия. Пустая группа означает «Все».
   var GROUPS = [
     { id: 'cat',  name: 'Категории',  opts: cats.map(function (c) { return { id: c.id, name: c.short }; }), get: function (o) { return [o.cat.id]; } },
-    { id: 'tech', name: 'Технологии', opts: FX.tech, get: function (o) { return o.tech; } },
-    { id: 'ind',  name: 'Отрасли', opts: FX.ind, get: function (o) { return o.ind; } }
+    { id: 'ind',  name: 'Отрасли', opts: FX.ind, get: function (o) { return o.ind; } },
+    { id: 'tech', name: 'Технологии', opts: FX.tech, get: function (o) { return o.tech; } }
   ].filter(function (g) { return g.opts.length; });
   var picks = new Map(GROUPS.map(function (g) { return [g.id, new Set()]; }));
   var matches = new Set(orgs.map(function (o) { return o.id; }));
@@ -242,7 +242,7 @@
     var labels = GROUPS.flatMap(function (g) { return OS.filter.selected(g).map(function (opt) { return opt.name; }); });
     var count = n + ' ' + plural(n, 'компания', 'компании', 'компаний');
     $('#filter-total').textContent = (labels.length ? '' : 'Все ') + count;
-    $('#fm-count').textContent = count;
+    $('#fm-count').textContent = count + (labels.length ? ' из ' + orgs.length : '');
     var summary = $('#filter-summary');
     summary.textContent = labels.join(' · ');
     summary.title = summary.textContent;
