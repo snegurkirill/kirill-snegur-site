@@ -156,12 +156,14 @@
       if (flip) { n.t.setAttribute('x', -LABEL_R); n.t.setAttribute('text-anchor', 'end'); n.t.setAttribute('transform', 'rotate(180)'); }
       else { n.t.setAttribute('x', LABEL_R); n.t.removeAttribute('text-anchor'); n.t.removeAttribute('transform'); }
     });
-    cats.forEach(function (c) {
-      var s = seg[c.id], flip = Math.sin(rad(s.mid + theta)) > 0;
-      if (flip !== s.flip) { s.flip = flip; s.tp.setAttribute('href', '#cp-' + c.id + (flip ? '-ccw' : '-cw')); }
-    });
     var n = nearest();
     if (n && n !== current) mark(n);
+    cats.forEach(function (c) {
+      var s = seg[c.id], angle = rad(s.mid + theta);
+      // Активная подпись идёт вверх; на правой дуге это против часовой.
+      var flip = current && current.o.cat === c ? Math.cos(angle) >= 0 : Math.sin(angle) > 0;
+      if (flip !== s.flip) { s.flip = flip; s.tp.setAttribute('href', '#cp-' + c.id + (flip ? '-ccw' : '-cw')); }
+    });
   }
 
   function mark(n) {

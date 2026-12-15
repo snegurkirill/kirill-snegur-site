@@ -94,17 +94,16 @@
     });
   }
 
-  // Счётчик значения учитывает условия остальных групп, независимо от
-  // текущего выбора в этой группе.
-  function optionCounts(group) {
-    var counts = new Map(group.opts.map(function (opt) { return [opt.id, 0]; }));
+  // Компании для каждого значения с учётом условий остальных групп.
+  function optionMatches(group) {
+    var byOption = new Map(group.opts.map(function (opt) { return [opt.id, []]; }));
     orgs.forEach(function (o) {
       if (!passes(o, group.id)) return;
       new Set(group.get(o)).forEach(function (v) {
-        if (counts.has(v)) counts.set(v, counts.get(v) + 1);
+        if (byOption.has(v)) byOption.get(v).push(o);
       });
     });
-    return counts;
+    return byOption;
   }
 
   function applyFilter() {
@@ -158,7 +157,7 @@
       toggle: togglePick,
       clear: function (gid) { picks.get(gid).clear(); applyFilter(); },
       reset: resetFilter,
-      optionCounts: optionCounts
+      optionMatches: optionMatches
     },
     current: null,
     viewName: null,
@@ -176,12 +175,13 @@
     var W = window.innerWidth, H = window.innerHeight;
     var wide = W >= 900;
     var top = $('.os-top').getBoundingClientRect().bottom;
+    $('#app').style.setProperty('--header-bottom', top + 'px');
     var card = $('#card').getBoundingClientRect();
     var r = wide
       ? { x0: 0, x1: card.left - 24, y0: top, y1: H - 72 }
       : { x0: 0, x1: W, y0: top - 8, y1: card.top - 4 };
     r.w = r.x1 - r.x0; r.h = r.y1 - r.y0;
-    r.cx = r.x0 + r.w / 2; r.cy = r.y0 + r.h / 2;
+    r.cx = r.x0 + r.w / 2; r.cy = wide ? H / 2 : r.y0 + r.h / 2;
     r.W = W; r.H = H; r.wide = wide;
     OS.region = r;
     return r;

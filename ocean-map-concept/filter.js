@@ -50,27 +50,50 @@
       var all = choice.id === null;
       var pressed = all ? !selected.size : selected.has(choice.id);
       choice.button.setAttribute('aria-pressed', String(pressed));
-      // Уже выбранное значение можно снять даже при нулевом счётчике.
+      // Уже выбранное значение можно снять даже если совпадений больше нет.
       choice.button.disabled = !all && !pressed && !choice.count;
     });
+  }
+
+  function logoCluster(companies) {
+    var cluster = document.createElement('span');
+    cluster.className = 'fm-circle__logos';
+    cluster.setAttribute('aria-hidden', 'true');
+    var n = companies.length;
+    cluster.style.setProperty('--logo-columns', n <= 4 ? Math.min(n, 2) : n <= 9 ? 3 : 5);
+    companies.forEach(function (o) {
+      var badge = document.createElement('span');
+      badge.className = 'fm-logo';
+      badge.title = o.c.name;
+      if (o.c.logo) {
+        var img = document.createElement('img');
+        img.src = o.c.logo;
+        img.alt = '';
+        img.loading = 'lazy';
+        badge.appendChild(img);
+      } else {
+        badge.textContent = o.c.name.replace(/[«»"]/g, '').slice(0, 3);
+      }
+      cluster.appendChild(badge);
+    });
+    return cluster;
   }
 
   function renderOptions() {
     options.replaceChildren();
     choices = [];
     if (!group) return;
-    var counts = F.optionCounts(group);
+    var matches = F.optionMatches(group);
     group.opts.concat({ id: null, name: 'Все' }).forEach(function (opt) {
       var button = document.createElement('button');
       button.type = 'button';
       button.className = 'fm-circle fm-circle--option';
       button.textContent = opt.name;
-      var count = counts.get(opt.id);
-      if (count != null) {
-        var label = document.createElement('span');
-        label.className = 'fm-circle__count';
-        label.textContent = count;
-        button.appendChild(label);
+      var companies = matches.get(opt.id);
+      var count = companies ? companies.length : 0;
+      if (companies) {
+        button.setAttribute('aria-label', opt.name + ' · ' + count + ' ' + OS.plural(count, 'компания', 'компании', 'компаний'));
+        if (count) button.appendChild(logoCluster(companies));
       }
       button.addEventListener('click', function () {
         if (opt.id === null) F.clear(group.id);
@@ -97,7 +120,7 @@
     body.scrollTop = 0;
     var to = panel.offsetHeight;
     if (animate && from !== to) {
-      // Нижний край закреплён, меняется только высота панели.
+      // Панель растёт от закреплённого края.
       resizeAnimation = panel.animate([{ height: from + 'px' }, { height: to + 'px' }], {
         duration: 380, easing: 'cubic-bezier(.22, 1, .36, 1)'
       });
