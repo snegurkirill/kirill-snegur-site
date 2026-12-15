@@ -7,6 +7,7 @@
   var active = $('#fm-active'), title = $('#fm-title'), options = $('#fm-options');
   var back = $('#fm-back'), reset = $('#fm-reset'), done = $('#fm-done');
   var cloud = $('#fm-cloud'), group = null;
+  var desktop = matchMedia('(min-width: 900px)');
   var names = { cat: 'категории', ind: 'отрасли', tech: 'технологии' };
 
   function button(className, label, onClick) {
@@ -20,7 +21,8 @@
 
   // У каждой компании свой элемент, чтобы при переходе между списками
   // логотипы плавно перемещались с прежних мест.
-  var logos = OS.orgs.map(function (o) {
+  var logos = [];
+  function createLogo(o) {
     var el = button('fm-logo', '', function () {
       close();
       OS.go(o.id);
@@ -38,10 +40,24 @@
     }
     cloud.appendChild(el);
     return el;
-  });
+  }
+
+  function syncPanel() {
+    if (desktop.matches) {
+      var rect = trigger.getBoundingClientRect();
+      dialog.style.setProperty('--fm-left', rect.left + 'px');
+      dialog.style.setProperty('--fm-top', rect.top + 'px');
+      dialog.style.setProperty('--fm-closed-width', rect.width + 'px');
+      dialog.style.setProperty('--fm-closed-height', rect.height + 'px');
+    } else {
+      if (!logos.length) logos = OS.orgs.map(createLogo);
+      logos.forEach(function (el) { el.hidden = !OS.ok(+el.dataset.id); });
+      placeCloud();
+    }
+  }
 
   function placeCloud() {
-    if (!dialog.open) return;
+    if (!dialog.open || desktop.matches) return;
     var w = cloud.clientWidth, h = cloud.clientHeight;
     if (!w || !h) return;
     var visible = logos.filter(function (el) { return !el.hidden; });
@@ -83,6 +99,8 @@
   }
 
   new ResizeObserver(placeCloud).observe(cloud);
+  new ResizeObserver(syncPanel).observe($('.os-top'));
+  desktop.addEventListener('change', syncPanel);
 
   function renderActive() {
     active.replaceChildren();
@@ -144,17 +162,21 @@
   }
 
   function show(next, focusGroup) {
-    var from = dialog.open ? body.offsetTop : 0;
+    var panel = body.parentElement;
+    var from = desktop.matches ? panel.offsetHeight : body.offsetTop;
     group = next;
     back.hidden = !group;
     renderActive();
     renderOptions();
     title.hidden = !options.childElementCount;
-    logos.forEach(function (el) { el.hidden = !OS.ok(+el.dataset.id); });
     body.scrollTop = 0;
+    // Размеры кнопки нужны уже для первого кадра раскрытия диалога.
+    syncPanel();
     if (!dialog.open) return;
-    placeCloud();
-    if (!OS.reduce) {
+    if (!OS.reduce && desktop.matches) {
+      panel.animate([{ height: from + 'px' }, { height: panel.offsetHeight + 'px' }],
+        { duration: 340, easing: 'cubic-bezier(.22, 1, .36, 1)' });
+    } else if (!OS.reduce) {
       body.animate([{ transform: 'translateY(' + (from - body.offsetTop) + 'px)', opacity: .4 },
                     { transform: 'none', opacity: 1 }],
         { duration: 480, easing: 'cubic-bezier(.22, 1, .36, 1)' });

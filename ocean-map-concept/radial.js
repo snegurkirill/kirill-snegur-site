@@ -133,6 +133,13 @@
       s = Math.min(r.W * .7, r.h + 60) / (2 * EXTENT);
       s = Math.min(fitRing, maxScale, Math.max(.7, s));
       cx = r.W / 2 - labelMid * s;
+      // При открытом фильтре вписываем все лучи слева от кнопки.
+      var available = $('#all').getBoundingClientRect().left - 24;
+      var fit = Math.min(s, available / (2 * labelEdge), (r.H - r.y0 - 12) / (2 * labelEdge));
+      var ratio = Math.max(.1, fit / s);
+      var x = available / 2 + 12 - cx * ratio;
+      var y = (r.y0 + r.H) / 2 - cy * ratio;
+      svg.style.setProperty('--filter-wheel', 'translate(' + x + 'px,' + y + 'px) scale(' + ratio + ')');
       document.documentElement.style.setProperty('--wheel-label-edge', (50 + longestLabel * s / r.W * 50) + '%');
     } else {
       // Сдвигаем колесо, если самая длинная подпись не помещается справа.

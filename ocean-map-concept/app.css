@@ -518,7 +518,10 @@ body:has(.fm[open]) .os-card {
 /* --- широкий экран: островок справа, шторка — панель справа ---------------- */
 
 @media (min-width: 900px) {
-  .os-top { padding-top: calc(20px + env(safe-area-inset-top, 0px)); }
+  .os-top {
+    padding-top: calc(clamp(20px, 7dvh - 34px, 42px) + env(safe-area-inset-top, 0px));
+    gap: clamp(7px, 7dvh - 47px, 29px);
+  }
   .os-card {
     left: var(--right-pane-center);
     right: auto; bottom: auto; top: 50%;
@@ -531,19 +534,81 @@ body:has(.fm[open]) .os-card {
   .os-card__text { -webkit-line-clamp: 4; }
   .g-city { font-size: var(--type-label); }
   .os-zoom { top: auto; bottom: 24px; right: 32px; }
-  .os-bar { width: max-content; max-width: calc(100% - 24px); gap: 16px; }
-  .os-filter-trigger { max-width: 180px; }
-  .fm {
-    --pane-start: max(var(--wheel-label-edge), 50% + 100px);
-    inset: calc(10px + env(safe-area-inset-top, 0px)) auto auto calc((100% + var(--pane-start)) / 2);
-    width: min(560px, 100% - var(--pane-start) - 24px);
-    margin: 0;
-    translate: -50% 0;
-    --fm-offset: translateY(-36px);
-    --fm-gap: 8px;
+  .os-bar {
+    width: max-content;
+    gap: 20px;
+    /* На небольшом экране отдаём колесу часть ширины панели. */
+    position: relative;
+    left: clamp(0px, 340px - 25vw, 92px);
   }
-  .fm-row, .fm-selected { min-height: 44px; }
-  .fm__panel { height: min(940px, 100dvh - 20px - env(safe-area-inset-top, 0px) - var(--safe-b)); }
+  .os-seg { width: 192px; min-height: 52px; padding: 4px; }
+  .os-seg button { flex: 1; }
+  .os-filter-trigger { width: 136px; min-height: 52px; }
+  .os-filter-summary { overflow-wrap: anywhere; }
+
+  /* Панель раскрывается от левого верхнего угла кнопки. */
+  .fm {
+    --fm-gutter: 22px;
+    --fm-gap: 10px;
+    --fm-width: min(396px, 100vw - var(--fm-left) - 16px);
+    --fm-offset: none;
+    inset: var(--fm-top) auto auto var(--fm-left);
+    margin: 0;
+    width: var(--fm-closed-width);
+    height: var(--fm-closed-height);
+    interpolate-size: allow-keywords;
+    border-radius: 24px;
+    background: var(--paper);
+    box-shadow: 0 24px 60px -16px rgb(65 119 243 / 38%), 0 4px 24px rgb(16 36 62 / 5%);
+  }
+  .fm[open] { width: var(--fm-width); height: auto; border-radius: 14px; }
+  @starting-style {
+    .fm[open] { width: var(--fm-closed-width); height: var(--fm-closed-height); border-radius: 24px; }
+  }
+  .fm__panel {
+    width: var(--fm-width);
+    height: auto;
+    max-height: calc(100dvh - var(--fm-top) - 16px - var(--safe-b));
+  }
+  .fm__cloud { display: none; }
+  .fm__count, .fm__title { padding: 0; }
+  .fm__count { font-size: inherit; line-height: inherit; }
+  .fm__title { margin-top: 2px; }
+  .fm__title.is-overview { color: var(--ink); }
+  .fm__list { margin-top: 12px; }
+  .fm-row, .fm-selected { min-height: 40px; border-radius: 6px; }
+  .fm-row { background: #f3f4f6; }
+  .fm-row:enabled:hover { background: #e7edf7; }
+  .fm-row:disabled { opacity: .56; }
+  .fm-selected { background: #eaf1ff; }
+  .fm__action { width: 40px; background: var(--chip); }
+  .fm__action svg { width: 42%; }
+  .fm__action:hover { background: #e1e7f2; }
+  #fm-back[hidden] + .os-filter-reset { padding-left: 0; }
+  /* В начальном состоянии сам счётчик сворачивает блок. */
+  .fm__footer:has(#fm-back[hidden] + #fm-reset[hidden]) {
+    position: absolute;
+    inset: 0 0 auto;
+  }
+  .fm__footer:has(#fm-back[hidden] + #fm-reset[hidden]) #fm-done {
+    width: 100%;
+    height: 44px;
+    aspect-ratio: auto;
+    border-radius: 12px;
+    background: transparent;
+  }
+  .fm__footer:has(#fm-back[hidden] + #fm-reset[hidden]) svg { display: none; }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .fm {
+      transition: opacity .24s ease, width .38s cubic-bezier(.22, 1, .36, 1),
+                  height .38s cubic-bezier(.22, 1, .36, 1), border-radius .3s ease,
+                  display .38s allow-discrete, overlay .38s allow-discrete;
+    }
+    #wheel { transition: transform .42s cubic-bezier(.22, 1, .36, 1); }
+  }
+  #wheel { transform-origin: 0 0; overflow: visible; }
+  body:has(.fm[open]) #wheel { transform: var(--filter-wheel); }
   .os-sheet {
     left: auto; top: 0; width: 440px; max-height: none;
     border-radius: 20px 0 0 20px;
