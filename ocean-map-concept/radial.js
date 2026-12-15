@@ -102,6 +102,12 @@
   /* --- вид: масштаб и положение -------------------------------------------- */
 
   var longestLabel = 0;
+  // При первом показе браузер может ещё подставлять системный шрифт.
+  document.fonts.addEventListener('loadingdone', function () {
+    longestLabel = 0;
+    if (OS.viewName === 'radial') layout(OS.region, true);
+  });
+
   function layout(r, active) {
     if (!active) return;
     if (!longestLabel) {
@@ -116,16 +122,22 @@
       });
     }
     var labelEdge = LABEL_R + longestLabel + 12;
+    // Ограничиваем масштаб SVG вместе с подписями. На планшете крупное
+    // колесо не должно превращать выбранное название в заголовок.
     var s, cx, cy = r.cy;
+    var maxScale = 1.1;
     if (r.wide) {
       // Центр самой длинной выбранной подписи совпадает с центром окна.
+      var labelMid = LABEL_R + longestLabel / 2;
+      var fitRing = (r.W / 2 - 12) / (labelMid + R);
       s = Math.min(r.W * .7, r.h + 60) / (2 * EXTENT);
-      cx = r.W / 2 - (LABEL_R + longestLabel / 2) * s;
+      s = Math.min(fitRing, maxScale, Math.max(.7, s));
+      cx = r.W / 2 - labelMid * s;
       document.documentElement.style.setProperty('--wheel-label-edge', (50 + longestLabel * s / r.W * 50) + '%');
     } else {
       // Сдвигаем колесо, если самая длинная подпись не помещается справа.
-      s = r.w / (EXTENT - 68);
-      cx = Math.min(-60 * s, r.W - labelEdge * s);
+      s = Math.min(maxScale, r.w / (EXTENT - 68));
+      cx = r.W - Math.max(EXTENT - 8, labelEdge) * s;
       document.documentElement.style.removeProperty('--wheel-label-edge');
     }
     var windowWidth = Math.max(EXTENT - R + 8, labelEdge - (R - 16));
