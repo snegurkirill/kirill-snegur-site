@@ -59,8 +59,9 @@
     var cluster = document.createElement('span');
     cluster.className = 'fm-circle__logos';
     cluster.setAttribute('aria-hidden', 'true');
-    var n = companies.length;
-    cluster.style.setProperty('--logo-columns', n <= 4 ? Math.min(n, 2) : n <= 9 ? 3 : 5);
+    var columns = Math.min(companies.length, Math.ceil(Math.sqrt(companies.length * 2)));
+    cluster.style.setProperty('--logo-columns', columns);
+    cluster.style.setProperty('--logo-rows', Math.ceil(companies.length / columns));
     companies.forEach(function (o) {
       var badge = document.createElement('span');
       badge.className = 'fm-logo';
@@ -88,7 +89,10 @@
       var button = document.createElement('button');
       button.type = 'button';
       button.className = 'fm-circle fm-circle--option';
-      button.textContent = opt.name;
+      var label = document.createElement('span');
+      label.className = 'fm-circle__label';
+      label.textContent = opt.name;
+      button.appendChild(label);
       var companies = matches.get(opt.id);
       var count = companies ? companies.length : 0;
       if (companies) {

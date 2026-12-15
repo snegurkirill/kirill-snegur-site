@@ -424,28 +424,38 @@ body:has(.fm[open]) .os-card {
   transition: background-color .25s ease, color .25s ease;
 }
 .fm-circle--group { inline-size: calc(var(--bubble-size) + var(--extra) * 1.25rem); }
-.fm-circle--group, .fm-circle--option { padding: 10px 4px; }
+.fm-circle--group { padding: 10px 4px; }
 .fm-circle__summary { margin-top: 5px; color: var(--ink); max-inline-size: 100%; font-size: .94em; }
-.fm-circle--option { padding: 14px 4px 8px; }
+.fm-circle--option {
+  display: grid;
+  grid-template-rows: minmax(0, 1fr) auto minmax(0, 1fr);
+  justify-content: stretch;
+  justify-items: center;
+}
+.fm-circle__label { grid-row: 2; max-inline-size: 90%; }
 .fm-circle__logos {
-  --logo-gap: 2px;
+  grid-row: 3;
+  align-self: stretch;
+  container-type: size;
   display: flex;
   flex-wrap: wrap;
   justify-content: center;
-  gap: var(--logo-gap);
-  width: 76%;
-  margin-top: 4px;
+  align-content: flex-start;
+  width: 68%;
+  margin: 3px 0 calc(var(--bubble-size) * .16);
 }
 .fm-logo {
-  flex: 0 0 min(28px, calc((100% - (var(--logo-columns) - 1) * var(--logo-gap)) / var(--logo-columns)));
-  aspect-ratio: 1;
+  --logo-size: min(28px, 90cqw / var(--logo-columns), 90cqh / var(--logo-rows));
+  flex: 0 0 var(--logo-size);
+  height: var(--logo-size);
+  margin: calc(var(--logo-size) * .05);
   display: grid;
   place-items: center;
   border-radius: 50%;
   background: var(--paper);
   box-shadow: 0 1px 3px rgb(16 36 62 / 12%);
   overflow: hidden;
-  font-size: clamp(5px, 1.6cqi, 8px);
+  font-size: calc(var(--logo-size) * .32);
   font-weight: 600;
 }
 .fm-logo img { width: 78%; height: 78%; object-fit: contain; }
