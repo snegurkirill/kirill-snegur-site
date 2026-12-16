@@ -167,7 +167,7 @@
     renderOptions();
     count.textContent = F.countLabel() + (group || !active.hidden ? ' из ' + OS.orgs.length : '');
     reset.textContent = group ? 'Показать по всем' : 'Показать все';
-    reset.hidden = !group && active.hidden;
+    reset.hidden = group ? !F.selected(group).length : active.hidden;
     body.scrollTop = 0;
     active.scrollTop = 0;
     // Размеры кнопки нужны уже для первого кадра раскрытия диалога.
