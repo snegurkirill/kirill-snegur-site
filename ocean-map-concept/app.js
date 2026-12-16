@@ -329,9 +329,8 @@
       });
     });
     var site = $('#p-site');
-    if (o.c.site) { site.href = o.c.site; site.hidden = false; } else site.hidden = true;
-    $('#p-radial').hidden = OS.viewName === 'radial';
-    $('#p-geo').hidden = OS.viewName === 'geo' || !o.city;
+    site.href = o.c.site || 'https://yandex.ru/search/?text=' + encodeURIComponent(o.c.name);
+    site.querySelector('span').textContent = o.c.site ? 'Сайт' : 'Найти';
 
     var rel = $('#p-rel'), groups = {};
     rel.textContent = '';
@@ -357,8 +356,6 @@
     });
   }
   $('#card-open').addEventListener('click', function () { profile(byId[OS.current]); sheet($('#sheet-profile')); });
-  $('#p-radial').addEventListener('click', function () { closeSheet(); switchView('radial'); });
-  $('#p-geo').addEventListener('click', function () { closeSheet(); switchView('geo'); });
 
   /* --- старт --------------------------------------------------------------- */
 
