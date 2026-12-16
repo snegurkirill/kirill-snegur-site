@@ -190,6 +190,13 @@ a { color: inherit; }
 .os-card__head { display: flex; align-items: center; gap: 14px; min-height: 36px; }
 .os-card__logo { flex: none; display: flex; align-items: center; height: 36px; }
 .os-card__logo img { max-height: 36px; max-width: 96px; object-fit: contain; }
+/* Белые версии знаков на фирменной подложке во всех видах карты. */
+img[src="logos/itmo.svg"], img[src="logos/ocean-decade.webp"] {
+  background: #174ca6;
+  padding: 3px;
+  border-radius: 4px;
+}
+.os-card__logo img[src$=".svg"] { height: 36px; width: auto; }
 .os-card__logo img[hidden] + * { display: none; }
 .os-card__cat { display: inline-flex; align-items: center; gap: 6px; font-size: var(--type-label); color: var(--ink); line-height: 1.25; }
 .os-card__name {
@@ -353,10 +360,18 @@ body:has(.fm[open]) .os-card {
 
 .os-profile__meta { margin: 0; display: flex; align-items: center; gap: 6px; font-size: var(--type-label); color: var(--ink); }
 #p-no { white-space: nowrap; }
-.os-profile__logo { height: 96px; display: flex; align-items: center; margin-top: 4px; }
-.os-profile__logo img { max-height: 100%; max-width: 220px; object-fit: contain; }
+.os-profile__logo { display: flex; align-items: center; margin-top: 4px; }
+.os-profile__logo img { max-height: 96px; max-width: 220px; object-fit: contain; }
+.os-profile__logo img[src$=".svg"] { height: 96px; width: auto; }
+.os-profile__logo img[src="logos/itmo.svg"],
+.os-profile__logo img[src="logos/ocean-decade.webp"] { padding: 10px; }
+/* У вырезок из печатной карты низкое разрешение и иногда виден край номера. */
+.os-profile__logo img[src^="../media/ocean-map/"] { max-height: 58px; max-width: 155px; }
+img[src="../media/ocean-map/32.webp"] { clip-path: polygon(12% 0, 100% 0, 100% 100%, 0 100%, 0 24%); }
 .os-profile__name { margin-top: 12px; font-size: var(--type-title); line-height: 1.2; letter-spacing: -.02em; font-weight: var(--semibold); }
-.os-profile__full { margin: 8px 0 0; color: var(--ink); }
+.os-profile__full { margin: 6px 0 0; font-size: var(--type-label); color: var(--ink); }
+.os-profile__description { margin: 12px 0 0; }
+.os-profile__full:empty, .os-profile__description:empty { display: none; }
 .os-profile__place { margin: 8px 0 0; font-size: var(--type-label); color: var(--ink-muted); }
 .os-profile__links { margin: 16px 0 0; display: flex; flex-wrap: wrap; gap: 8px; }
 .os-profile__links a, .os-profile__links button {

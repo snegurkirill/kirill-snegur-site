@@ -230,7 +230,7 @@
     setLogo($('#card-logo'), o);
     $('#card-cat').textContent = o.cat.name;
     $('#card-name').textContent = o.c.name;
-    $('#card-text').textContent = o.c.full && o.c.full !== o.c.name ? o.c.full : '';
+    $('#card-text').textContent = o.c.description || o.c.full || '';
     $('#card-place').textContent = place(o);
     if ($('#sheet-profile').classList.contains('is-on')) profile(o);
   }
@@ -302,6 +302,7 @@
     setLogo($('#p-logo'), o);
     $('#p-name').textContent = o.c.name;
     $('#p-full').textContent = o.c.full && o.c.full !== o.c.name ? o.c.full : '';
+    $('#p-description').textContent = o.c.description || '';
     $('#p-place').textContent = o.city ? o.city.name + (o.check ? ' — ' + o.check.charAt(0).toLowerCase() + o.check.slice(1) : '') : 'Город не указан';
     var tags = $('#p-tags');
     tags.textContent = '';

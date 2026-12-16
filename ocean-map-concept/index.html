@@ -7,7 +7,7 @@
 <meta name="description" content="Витрина синей экономики России: 65 организаций по категориям и на карте.">
 <meta name="theme-color" content="#ffffff">
 <meta name="robots" content="noindex, follow">
-<link rel="stylesheet" href="app.css?v=23">
+<link rel="stylesheet" href="app.css?v=24">
 </head>
 <body>
 <div class="os" id="app" data-view="radial">
@@ -100,10 +100,11 @@
     <div class="os-profile__logo"><img id="p-logo" alt=""></div>
     <h2 class="os-profile__name" id="p-name"></h2>
     <p class="os-profile__full" id="p-full"></p>
+    <p class="os-profile__description" id="p-description"></p>
     <p class="os-profile__place" id="p-place"></p>
     <div class="os-profile__tags" id="p-tags"></div>
     <p class="os-profile__links">
-      <a id="p-site" target="_blank" rel="noopener">Сайт ↗</a>
+      <a id="p-site" target="_blank" rel="noopener">Сайт<svg width="14" height="14" viewBox="0 0 16 16" aria-hidden="true"><path d="M5 11 12 4M5 4h7v7" fill="none" stroke="currentColor" stroke-width="1.4"/></svg></a>
       <button id="p-radial">По категориям</button>
       <button id="p-geo">На карте</button>
     </p>
@@ -111,14 +112,14 @@
   </div>
 </aside>
 
-<script src="data.js?v=1"></script>
+<script src="data.js?v=2"></script>
 <!-- links.js временно отключён: связи скрыты на колесе и в профиле. -->
 <script src="geo-data.js?v=1"></script>
 <script src="facets.js?v=3"></script>
 <script src="vendor/d3-array.min.js"></script>
 <script src="vendor/d3-geo.min.js"></script>
 <script src="vendor/topojson-client.min.js"></script>
-<script src="app.js?v=13"></script>
+<script src="app.js?v=14"></script>
 <script src="radial.js?v=9"></script>
 <script src="geo.js?v=4"></script>
 <script src="filter.js?v=13"></script>
