@@ -7,7 +7,7 @@
 <meta name="description" content="Витрина синей экономики России: 65 организаций по категориям и на карте.">
 <meta name="theme-color" content="#ffffff">
 <meta name="robots" content="noindex, follow">
-<link rel="stylesheet" href="app.css?v=26">
+<link rel="stylesheet" href="app.css?v=27">
 </head>
 <body>
 <div class="os" id="app" data-view="radial">
@@ -15,8 +15,6 @@
   <header class="os-top">
     <h1>Экономика океана</h1>
     <div class="os-bar">
-      <a class="os-propose" href="https://forms.yandex.ru/cloud/67178d7e5d2a060fb48995c1/"
-         target="_blank" rel="noopener noreferrer">предложить проект</a>
       <div class="os-seg" role="tablist" aria-label="Вид">
         <button role="tab" data-view="radial" aria-selected="true">в кругу</button>
         <button role="tab" data-view="geo" aria-selected="false">на карте</button>
@@ -71,17 +69,23 @@
 
 <dialog class="fm" id="fm" aria-label="Фильтры" aria-describedby="fm-count">
   <div class="fm__panel">
-    <div class="fm__body" id="fm-body">
-      <h2 class="fm__count" id="fm-count" tabindex="-1" aria-live="polite" aria-atomic="true"></h2>
-      <div class="fm__list" id="fm-active" aria-label="Выбранные параметры" role="group" hidden></div>
-      <h3 class="fm__title" id="fm-title"></h3>
-      <div class="fm__list" id="fm-options" aria-labelledby="fm-title" role="group"></div>
-    </div>
-    <footer class="fm__footer">
+    <header class="fm__header">
       <button class="fm__action" id="fm-back" type="button" aria-label="Назад к группам" hidden>
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M17 4 6 12l11 8"/></svg>
       </button>
-      <button class="os-filter-reset" id="fm-reset" type="button" hidden>Сбросить все фильтры</button>
+      <h2 class="fm__heading" tabindex="-1">
+        <span id="fm-title" hidden></span>
+        <span id="fm-count" aria-live="polite" aria-atomic="true"></span>
+      </h2>
+      <button class="os-filter-reset" id="fm-reset" type="button">Показать все</button>
+    </header>
+    <div class="fm__body" id="fm-body">
+      <div class="fm__list" id="fm-active" aria-label="Выбранные параметры" role="group" hidden></div>
+      <div class="fm__list" id="fm-options" role="group"></div>
+    </div>
+    <footer class="fm__footer">
+      <a class="os-propose" href="https://forms.yandex.ru/cloud/67178d7e5d2a060fb48995c1/"
+         target="_blank" rel="noopener noreferrer">добавить проект</a>
       <button class="fm__action" id="fm-done" type="button" aria-label="Подтвердить и закрыть фильтры">
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m3 12 6 8L21 5"/></svg>
       </button>
@@ -121,9 +125,9 @@
 <script src="vendor/d3-array.min.js"></script>
 <script src="vendor/d3-geo.min.js"></script>
 <script src="vendor/topojson-client.min.js"></script>
-<script src="app.js?v=14"></script>
+<script src="app.js?v=15"></script>
 <script src="radial.js?v=9"></script>
 <script src="geo.js?v=4"></script>
-<script src="filter.js?v=13"></script>
+<script src="filter.js?v=14"></script>
 </body>
 </html>

@@ -246,7 +246,6 @@
     var summary = $('#filter-summary');
     summary.textContent = labels.join(' · ');
     summary.title = summary.textContent;
-    $('#fm-reset').hidden = !labels.length;
   }
 
   function switchView(name, instant) {

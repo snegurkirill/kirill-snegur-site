@@ -3,12 +3,11 @@
 (function () {
   var OS = window.OS, F = OS.filter;
   var $ = function (s) { return document.querySelector(s); };
-  var dialog = $('#fm'), trigger = $('#all'), body = $('#fm-body'), count = $('#fm-count');
+  var dialog = $('#fm'), trigger = $('#all'), body = $('#fm-body'), heading = $('.fm__heading');
   var active = $('#fm-active'), title = $('#fm-title'), options = $('#fm-options');
   var back = $('#fm-back'), reset = $('#fm-reset'), done = $('#fm-done');
   var cloud = $('#fm-cloud'), group = null;
   var desktop = matchMedia('(min-width: 900px)');
-  var names = { cat: 'категории', ind: 'отрасли', tech: 'технологии' };
 
   function button(className, label, onClick) {
     var el = document.createElement('button');
@@ -108,7 +107,7 @@
       F.selected(g).forEach(function (opt) {
         var row = document.createElement('div');
         row.className = 'fm-selected';
-        var label = 'В ' + names[g.id] + ': ' + opt.name;
+        var label = g.name + ': ' + opt.name;
         var edit = g === group ? document.createElement('span') :
           button('fm-selected__edit', '', function () { show(g); });
         edit.textContent = label;
@@ -127,9 +126,8 @@
 
   function renderOptions() {
     options.replaceChildren();
-    title.classList.toggle('is-overview', !group);
+    options.setAttribute('aria-label', group ? group.name : 'Группы фильтров');
     if (!group) {
-      title.textContent = 'Найти по:';
       F.groups.forEach(function (g) {
         if (F.selected(g).length) return;
         var row = button('fm-row', g.name, function () { show(g); });
@@ -139,7 +137,6 @@
       return;
     }
 
-    title.textContent = 'По ' + names[group.id];
     var matches = F.optionMatches(group);
     var selected = F.selected(group);
     group.opts.filter(function (opt) {
@@ -168,7 +165,10 @@
     back.hidden = !group;
     renderActive();
     renderOptions();
-    title.hidden = !options.childElementCount;
+    title.hidden = !group;
+    title.textContent = group ? group.name : '';
+    reset.textContent = group ? 'Показать по всем' : 'Показать все';
+    reset.disabled = !group && active.hidden;
     body.scrollTop = 0;
     // Размеры кнопки нужны уже для первого кадра раскрытия диалога.
     syncPanel();
@@ -177,13 +177,16 @@
       panel.animate([{ height: from + 'px' }, { height: panel.offsetHeight + 'px' }],
         { duration: 340, easing: 'cubic-bezier(.22, 1, .36, 1)' });
     } else if (!OS.reduce) {
-      body.animate([{ transform: 'translateY(' + (from - body.offsetTop) + 'px)', opacity: .4 },
+      var offset = from - body.offsetTop;
+      [$('.fm__header'), body].forEach(function (el) {
+        el.animate([{ transform: 'translateY(' + offset + 'px)', opacity: .4 },
                     { transform: 'none', opacity: 1 }],
-        { duration: 480, easing: 'cubic-bezier(.22, 1, .36, 1)' });
+          { duration: 480, easing: 'cubic-bezier(.22, 1, .36, 1)' });
+      });
     }
     var focus = focusGroup && body.querySelector('[data-group="' + focusGroup + '"]');
     if (focus) focus.focus();
-    else count.focus({ preventScroll: true });
+    else heading.focus({ preventScroll: true });
   }
 
   function open(groupId) {
@@ -191,7 +194,7 @@
     if (!dialog.open) {
       dialog.showModal();
       placeCloud();
-      count.focus({ preventScroll: true });
+      heading.focus({ preventScroll: true });
     }
     trigger.setAttribute('aria-expanded', 'true');
   }
@@ -206,8 +209,9 @@
   done.addEventListener('click', close);
   back.addEventListener('click', function () { show(null, group.id); });
   reset.addEventListener('click', function () {
-    F.reset();
-    show(null);
+    if (group) F.clear(group.id);
+    else F.reset();
+    show(null, group && group.id);
   });
   dialog.addEventListener('cancel', function (e) {
     e.preventDefault();
