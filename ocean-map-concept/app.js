@@ -153,6 +153,7 @@
     ok: ok,
     filter: {
       groups: GROUPS,
+      countLabel: countLabel,
       selected: function (g) { return g.opts.filter(function (opt) { return picks.get(g.id).has(opt.id); }); },
       toggle: togglePick,
       clear: function (gid) { picks.get(gid).clear(); applyFilter(); },
@@ -237,12 +238,14 @@
 
   /* --- переключатель вида и фильтр ----------------------------------------- */
 
-  function updateFilterControls() {
+  function countLabel() {
     var n = matches.size;
+    return n + ' ' + plural(n, 'компания', 'компании', 'компаний');
+  }
+
+  function updateFilterControls() {
     var labels = GROUPS.flatMap(function (g) { return OS.filter.selected(g).map(function (opt) { return opt.name; }); });
-    var count = n + ' ' + plural(n, 'компания', 'компании', 'компаний');
-    $('#filter-total').textContent = (labels.length ? '' : 'Все ') + count;
-    $('#fm-count').textContent = count + (labels.length ? ' из ' + orgs.length : '');
+    $('#filter-total').textContent = (labels.length ? '' : 'Все ') + countLabel();
     var summary = $('#filter-summary');
     summary.textContent = labels.join(' · ');
     summary.title = summary.textContent;

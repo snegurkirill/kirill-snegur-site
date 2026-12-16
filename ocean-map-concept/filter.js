@@ -4,7 +4,7 @@
   var OS = window.OS, F = OS.filter;
   var $ = function (s) { return document.querySelector(s); };
   var dialog = $('#fm'), trigger = $('#all'), body = $('#fm-body'), heading = $('.fm__heading');
-  var active = $('#fm-active'), title = $('#fm-title'), options = $('#fm-options');
+  var active = $('#fm-active'), count = $('#fm-count'), options = $('#fm-options');
   var back = $('#fm-back'), reset = $('#fm-reset'), done = $('#fm-done');
   var cloud = $('#fm-cloud'), group = null;
   var desktop = matchMedia('(min-width: 900px)');
@@ -165,11 +165,11 @@
     back.hidden = !group;
     renderActive();
     renderOptions();
-    title.hidden = !group;
-    title.textContent = group ? group.name : '';
+    count.textContent = F.countLabel() + (group || !active.hidden ? ' из ' + OS.orgs.length : '');
     reset.textContent = group ? 'Показать по всем' : 'Показать все';
-    reset.disabled = !group && active.hidden;
+    reset.hidden = !group && active.hidden;
     body.scrollTop = 0;
+    active.scrollTop = 0;
     // Размеры кнопки нужны уже для первого кадра раскрытия диалога.
     syncPanel();
     if (!dialog.open) return;
