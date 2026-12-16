@@ -228,20 +228,22 @@ a { color: inherit; }
   justify-content: space-between;
   gap: 6px;
 }
-@media (width < 900px) {
-  .os-bar {
-    position: fixed;
-    left: 0; right: 0;
-    bottom: calc(12px + var(--safe-b));
-    height: 52px;
-  }
-  .os-filter-summary { overflow-wrap: anywhere; }
-}
 /* Переключатель и строки панели используют один кегль и интерлиньяж. */
-.os-seg, .os-filter-trigger, .fm__panel {
+.os-propose, .os-seg, .os-filter-trigger, .fm__panel {
   font-size: var(--type-label);
   line-height: 1.125rem;
 }
+.os-propose {
+  display: grid;
+  place-items: center;
+  text-align: center;
+  text-decoration: none;
+  background: #e5efff;
+  padding: 4px 14px;
+  min-height: 44px;
+  border-radius: 999px;
+}
+.os-propose:is(:hover, :focus-visible) { background: #d4e4ff; }
 .os-seg, .os-filter-trigger {
   min-height: 44px;
   border-radius: 999px;
@@ -267,6 +269,24 @@ a { color: inherit; }
 }
 .os-filter-summary:empty { display: none; }
 .os-filter-summary:not(:empty) { margin-top: 2px; }
+@media (width < 900px) {
+  .os-bar {
+    position: fixed;
+    left: 0; right: 0;
+    bottom: calc(12px + var(--safe-b));
+    height: 52px;
+    display: grid;
+    grid-template-columns: 25fr 42fr 33fr;
+  }
+  .os-filter-summary { overflow-wrap: anywhere; }
+  .os-propose, .os-filter-trigger { padding-inline: 4px; }
+  .os-seg button { flex: 1; padding-inline: 0; }
+  #filter-total { white-space: normal; }
+}
+@media (width < 380px) {
+  .os-bar { width: calc(100% - 12px); gap: 4px; }
+  .os-bar > * { font-size: var(--type-caption); line-height: 1rem; }
+}
 .os-filter-reset:hover { text-decoration: underline; }
 
 .os-filter-trigger { transition: opacity .16s ease .32s; }
@@ -540,9 +560,6 @@ body:has(.fm[open]) .os-card {
   .os-bar {
     width: max-content;
     gap: 20px;
-    /* На небольшом экране отдаём колесу часть ширины панели. */
-    position: relative;
-    left: clamp(0px, 340px - 25vw, 92px);
   }
   .os-seg { width: 192px; min-height: 52px; padding: 4px; }
   .os-seg button { flex: 1; }
