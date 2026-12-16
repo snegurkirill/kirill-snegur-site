@@ -5,74 +5,74 @@
 ## Как читать таблицу
 
 - [Research Organization Registry, выпуск 2.17](https://github.com/ror-community/ror-data/blob/main/v2.17-2026-12-14-ror-data.zip) нужен для сверки названия, организации и сайта. Для технопарка ИТМО и ИЦ «Сколково» приведены связанные университет и фонд. Запись ROR сама по себе не подтверждает содержание описания.
-- Ссылки на проекты иллюстрируют отдельные темы и примеры работ. Для строк «Легенда» дополнительных данных об участнике подтвердить не удалось. До переноса в стабильную версию стоит сверить тексты и сайты с участниками.
-- В графе «Знак» указано происхождение файла. «Карта» означает, что пока используется изображение из исходной карты. Отдельные файлы в `logos/` используются только в тестовой версии. Права на знаки принадлежат их владельцам. Для ИТМО, Арктического научного центра и ДВФУ в исходной карте использована символика связанных организаций.
-- В строке 1 исходный знак подписан «Московский инновационный кластер». Принадлежность знака именно кластеру «Ломоносов» требует уточнения.
+- Ссылки ведут на страницы участников, публикации, карточки проектов и справочные статьи. Отраслевые примеры в описаниях поясняют связь с темой карты. Они не означают, что участник уже реализовал конкретный проект.
+- [Оригинал карты в PDF](https://disk.yandex.ru/i/I1RQY5PSg6sClw) опубликован на [сайте сообщества](https://xn----7sbbaxpnbcpkidbf4u.xn--p1ai/). Пометка «PDF карты» означает отдельное изображение или векторный знак из печатного оригинала 2024 года. Для ряда научных организаций использованы [материалы партнёров «Плавучего университета»](https://pu-ocean.ru/2026/partners).
+- Для «Ломоносова» приведён знак Московского инновационного кластера, для Арктического научного центра — «Роснефти», для ИМО ДВФУ — университета. Знаки принадлежат правообладателям. Локальные копии в `logos/` используются в тестовой версии.
 
 | № | Участник | Дополнительные материалы | Знак |
 |---|---|---|---|
-| 1 | Кластер «Ломоносов» | Легенда | Карта |
-| 2 | ИЦ «Сколково» | [ROR](https://ror.org/05qj99v29) | [Trace Logos](https://github.com/arturablyazov5-glitch/russian-brand-logos/blob/a5054eb2ae2d3a0d6ef0809a7215f5badb189fef/logos/b2b/skolkovo.svg) |
-| 3 | Технопарк ИТМО | [ROR](https://ror.org/04txgxn49) | [ИТМО, векторный PDF](https://github.com/mkakanov/ITMOBeamer/blob/281e4c806e8898c12bf827dbb7511a55b85fdf1f/figs/itmo_logo_blue_en-eps-converted-to.pdf) |
-| 4 | ИНТЦ «Сириус» | [Афиша ИНТЦ](https://github.com/AnfilatovaMarya/sirius-afisha/blob/bd550bcd854a33d94fec180c8bffc436e5c5ad34/README.md) | [Афиша ИНТЦ](https://github.com/AnfilatovaMarya/sirius-afisha/blob/bd550bcd854a33d94fec180c8bffc436e5c5ad34/img/logo-sirius.svg) |
-| 5 | РСХБ Венчур | [Задание венчурной студии](https://github.com/Android12349/agrocode-digital-farm/blob/b2db3910642041aff8e214313e7c59b894cad247/README.md) | Карта |
-| 6 | Росатом | [ROR](https://ror.org/0560q5470) | [Trace Logos](https://github.com/arturablyazov5-glitch/russian-brand-logos/blob/a5054eb2ae2d3a0d6ef0809a7215f5badb189fef/logos/b2b/rosatom.svg) |
-| 7 | ЦМИ МГУ | [ROR](https://ror.org/000es9t33) | Карта |
-| 8 | Смарт Бридинг | Легенда | Карта |
-| 9 | «МОРИНТЕХ» | Легенда | Карта |
-| 10 | «Сплит» | Легенда | Карта |
-| 11 | Арктический научный центр | Легенда | [Trace Logos](https://github.com/arturablyazov5-glitch/russian-brand-logos/blob/a5054eb2ae2d3a0d6ef0809a7215f5badb189fef/logos/gas-stations/rosneft.svg) (Роснефть) |
-| 12 | Сканграф | Легенда | Карта |
-| 13 | FishWeb | Легенда | Карта |
-| 14 | Посейдон | Легенда | Карта |
-| 15 | ИНФОРИКА | Легенда | Карта |
-| 16 | AQUAL | Легенда | Карта |
-| 17 | МИКРАН | Легенда | Карта |
-| 18 | Digital Nautic | Легенда | Карта |
-| 19 | ФИШТ | Легенда | Карта |
-| 20 | Биопринтех | Легенда | Карта |
-| 21 | Ассоциация экономики океана | Легенда | Карта |
-| 22 | РГО | [ROR](https://ror.org/0534yfa71) | Карта |
-| 23 | Всероссийский морской конгресс | Легенда | Карта |
-| 24 | «Вселенная белого медведя» | Легенда | Карта |
-| 25 | Рыбопромышленный форум | Легенда | Карта |
-| 26 | Конференция «Изучение водных и наземных экосистем» | Легенда | Карта |
-| 27 | MARESEDU | [Исследование уровня Балтийского моря](https://github.com/nikborovets/map-baltic-sea/blob/a74cc514309d4153d1b99cf1b78ef96d08c7c23d/README.md) | Карта |
-| 28 | КИМО | Легенда | Карта |
-| 29 | Минобрнауки | [ROR](https://ror.org/03vqfqr42) | Карта |
-| 30 | Росрыболовство | [Пример отраслевого конкурса](https://github.com/SerSmith/cif_pro_fish/blob/05845c4f30224f527649db8cc4d08342c29d6b92/README.md) | Карта |
-| 31 | ННЦМБ ДВО РАН | [ROR](https://ror.org/03q3a8095) | Карта |
-| 32 | Институт океанологии им. Ширшова | [ROR](https://ror.org/00n1e1p60), [Ocean Decade № 175](https://github.com/DCO-Ocean-Data-Sharing/Ocean-Decade-Actions/blob/d3f7dd3b20fcce63cfabdc63afcd5e8c178ac39d/docs/175) | Карта |
-| 33 | ТОИ ДВО РАН | [ROR](https://ror.org/05qc18f66), [Ocean Decade № 164](https://github.com/DCO-Ocean-Data-Sharing/Ocean-Decade-Actions/blob/d3f7dd3b20fcce63cfabdc63afcd5e8c178ac39d/docs/164) | Карта |
-| 34 | ЮНЦ РАН | [ROR](https://ror.org/053nrfb18), [Ocean Decade № 185](https://github.com/DCO-Ocean-Data-Sharing/Ocean-Decade-Actions/blob/d3f7dd3b20fcce63cfabdc63afcd5e8c178ac39d/docs/185) | Карта |
-| 35 | ФИЦКИА УрО РАН | Легенда | Карта |
-| 36 | ВНИРО | [ROR](https://ror.org/00apb0c64) | Карта |
-| 37 | ИПЭЭ РАН | [ROR](https://ror.org/0577sef82) | Карта |
-| 38 | Морской гидрофизический институт РАН | [ROR](https://ror.org/05961na22) | Карта |
-| 39 | ММБИ РАН | [ROR](https://ror.org/00hqnxt08) | Карта |
-| 40 | ИПМТ ДВО РАН | [ROR](https://ror.org/00sj61m74) | Карта |
-| 41 | ААНИИ | [ROR](https://ror.org/051w7zc95) | Карта |
-| 42 | ФИЦ ИнБЮМ | [ROR](https://ror.org/03qf4s180) | Карта |
-| 43 | ИФЗ РАН | [ROR](https://ror.org/056mrsz54) | Карта |
-| 44 | ТИБОХ ДВО РАН | [ROR](https://ror.org/02x9fc857) | Карта |
-| 45 | ГОИН | [ROR](https://ror.org/0302zgk11) | Карта |
-| 46 | Акустический институт им. Андреева | [ROR](https://ror.org/01rbsaw22) | Карта |
-| 47 | ВНИИОкеангеология | [ROR](https://ror.org/01fe6wg83) | Карта |
-| 48 | ДВНИГМИ | Легенда | Карта |
-| 49 | КамчатГТУ | [ROR](https://ror.org/01s48e916) | Карта |
-| 50 | ДВФУ и ИМО ДВФУ | [ROR](https://ror.org/0412y9z21) | Карта |
-| 51 | МИРЭА | [ROR](https://ror.org/04qrtgy16) | Карта |
-| 52 | КамГУ им. Витуса Беринга | [ROR](https://ror.org/03aevhx31) | Карта |
-| 53 | МФТИ | [ROR](https://ror.org/00v0z9322), [Материалы ФАКТ МФТИ](https://github.com/Kefirphy/fakt-site/blob/f082f1a0f1569d8f4fc47451a383c2e6ab2632f9/README.md) | [МФТИ](https://github.com/klimf/MIPT-Endowmnet/blob/7dac66d2708c962c03c372186be7c4432b9913f6/app/images/MiptLogo.jpg) |
-| 54 | РГГМУ | [ROR](https://ror.org/04dew2c51) | Карта |
-| 55 | МГУ | [ROR](https://ror.org/010pmpe69) | Карта |
-| 56 | ЮФУ | [ROR](https://ror.org/01tv9ph92) | [ЮФУ](https://github.com/Slava-Nik/cathedraSAIT/blob/248b1f37acd2d673c9e4327806b4af89d0d48a03/img/sfu-logo.png) |
-| 57 | Дальрыбвтуз | [ROR](https://ror.org/03aj6fx58) | Карта |
-| 58 | САФУ | [ROR](https://ror.org/017kqpz20) | Карта |
-| 59 | СевГУ | [ROR](https://ror.org/00m88tr89) | [СевГУ](https://github.com/ainesskk/LibSevsuFront/blob/3f3eee509460f50c8be8087ad5a24b3f957401f9/src/assets/logo2.png) |
-| 60 | Плавучий университет | [Материалы ФАКТ МФТИ](https://github.com/Kefirphy/fakt-site/blob/f082f1a0f1569d8f4fc47451a383c2e6ab2632f9/README.md) | [ФАКТ МФТИ](https://github.com/Kefirphy/fakt-site/blob/f082f1a0f1569d8f4fc47451a383c2e6ab2632f9/public/plavuchiy.webp) |
-| 61 | Фонд «Восход» | Легенда | Карта |
-| 62 | РСХБ | Легенда | [Trace Logos](https://github.com/arturablyazov5-glitch/russian-brand-logos/blob/a5054eb2ae2d3a0d6ef0809a7215f5badb189fef/logos/bank/rshb.svg) |
-| 63 | Фонд содействия инновациям | [ROR](https://ror.org/04cx3ye04), [Пример проекта для конкурса фонда](https://github.com/zactestmax/voxemote-demo/blob/4a997d79d0567e18c2b14c2b9f34ff64d49e2281/README.md) | Карта |
-| 64 | Ocean Decade | [Каталог проектов](https://github.com/DCO-Ocean-Data-Sharing/Ocean-Decade-Actions/blob/d3f7dd3b20fcce63cfabdc63afcd5e8c178ac39d/README.md) | [Портал Ocean Decade](https://github.com/it-iode/decade-matchmaking-service-portal/blob/c2a1e4d2883c1ca4d235ba16a75fbceab3bfa2be/public/assets/img/logo.png) |
-| 65 | Десятилетие науки и технологий | [Обзор инициативы](https://github.com/scinse2023/science2023/blob/8725d464bc39d9e887a79953516945456b6e4ba3/README.md) | Карта |
+| 1 | Кластер «Ломоносов» | [Сайт](https://i.moscow/lomonosov) | [i.moscow](https://i.moscow/upload/lending/newMainImages/46c067.svg) |
+| 2 | ИЦ «Сколково» | [Справка](https://ru.wikipedia.org/wiki/%D0%A1%D0%BA%D0%BE%D0%BB%D0%BA%D0%BE%D0%B2%D0%BE_%28%D0%B8%D0%BD%D0%BD%D0%BE%D0%B2%D0%B0%D1%86%D0%B8%D0%BE%D0%BD%D0%BD%D1%8B%D0%B9_%D1%86%D0%B5%D0%BD%D1%82%D1%80%29), [ROR](https://ror.org/05qj99v29) | [Trace Logos](https://github.com/arturablyazov5-glitch/russian-brand-logos/blob/a5054eb2ae2d3a0d6ef0809a7215f5badb189fef/logos/b2b/skolkovo.svg) |
+| 3 | Технопарк ИТМО | [Сайт](https://itmo.ru/), [ROR](https://ror.org/04txgxn49) | [PDF карты](https://disk.yandex.ru/i/I1RQY5PSg6sClw) |
+| 4 | ИНТЦ «Сириус» | [Сайт](https://intc.sirius.ru/), [Афиша ИНТЦ](https://github.com/AnfilatovaMarya/sirius-afisha/blob/bd550bcd854a33d94fec180c8bffc436e5c5ad34/README.md) | [Афиша ИНТЦ](https://github.com/AnfilatovaMarya/sirius-afisha/blob/bd550bcd854a33d94fec180c8bffc436e5c5ad34/img/logo-sirius.svg) |
+| 5 | РСХБ Венчур | [Сайт](https://ventures.rshbdigital.ru/), [Посейдон](https://rshbdigital.ru/window-innovation/posejdon), [ФИШТ](https://rshbdigital.ru/window-innovation/gruppa-kompaniy-fisht), [Задание венчурной студии](https://github.com/Android12349/agrocode-digital-farm/blob/b2db3910642041aff8e214313e7c59b894cad247/README.md) | [ventures.rshbdigital.ru](https://ventures.rshbdigital.ru/img/Logo.svg) |
+| 6 | Росатом | [Справка](https://ru.wikipedia.org/wiki/%D0%A0%D0%BE%D1%81%D0%B0%D1%82%D0%BE%D0%BC), [ROR](https://ror.org/0560q5470) | [Trace Logos](https://github.com/arturablyazov5-glitch/russian-brand-logos/blob/a5054eb2ae2d3a0d6ef0809a7215f5badb189fef/logos/b2b/rosatom.svg) |
+| 7 | ЦМИ МГУ | [Сайт](https://marine-rc.ru/), [ROR](https://ror.org/000es9t33) | [static.tildacdn.com](https://static.tildacdn.com/tild3634-3335-4261-b961-353133306239/_2x.png) |
+| 8 | Смарт Бридинг | [Сайт](https://smartbreeding.ru/) | [static.tildacdn.com](https://static.tildacdn.com/tild6131-3834-4535-b238-376637383633/logo_smartbr_color_r.png) |
+| 9 | «МОРИНТЕХ» | [Сайт](https://marine.tech/) | [static.tildacdn.com](https://static.tildacdn.com/tild3162-6662-4438-a431-626561656336/black_hor_ru.svg) |
+| 10 | «Сплит» | [Сайт](https://split-k.com/) | [static.tildacdn.com](https://static.tildacdn.com/tild3162-3830-4232-b064-666636356265/logo_rus_bl.png) |
+| 11 | Арктический научный центр | [PortNews](https://portnews.ru/news/71423/) | [Trace Logos](https://github.com/arturablyazov5-glitch/russian-brand-logos/blob/a5054eb2ae2d3a0d6ef0809a7215f5badb189fef/logos/gas-stations/rosneft.svg) (Роснефть) |
+| 12 | Сканграф | [Сайт](https://www.scan-graph.com/) | [PDF карты](https://disk.yandex.ru/i/I1RQY5PSg6sClw) |
+| 13 | FishWeb | [Сайт](https://fishweb.ru/), [Инфорика](https://inforika.ru/) | [fishweb.ru](https://fishweb.ru/assets/img/fishman.png) |
+| 14 | Посейдон | [РСХБ.Цифра](https://rshbdigital.ru/window-innovation/posejdon) | [PDF карты](https://disk.yandex.ru/i/I1RQY5PSg6sClw) |
+| 15 | ИНФОРИКА | [Сайт](https://inforika.ru/) | [PDF карты](https://disk.yandex.ru/i/I1RQY5PSg6sClw) |
+| 16 | AQUAL | [Интервью](https://panor.ru/articles/umnye-rybnye-fermy-budushchee-rybovodstva/39356.html) | [PDF карты](https://disk.yandex.ru/i/I1RQY5PSg6sClw) |
+| 17 | МИКРАН | [FishGUARD](https://www.micran.ru/productions/radiolocation/fishguard/) | [PDF карты](https://disk.yandex.ru/i/I1RQY5PSg6sClw) |
+| 18 | Digital Nautic | [AI Fishing](http://www.digitalnautic.ru/) | [PDF карты](https://disk.yandex.ru/i/I1RQY5PSg6sClw) |
+| 19 | ФИШТ | [РСХБ.Цифра](https://rshbdigital.ru/window-innovation/gruppa-kompaniy-fisht) | [PDF карты](https://disk.yandex.ru/i/I1RQY5PSg6sClw) |
+| 20 | Биопринтех | [РСХБ.Цифра](https://rshbdigital.ru/ekspertiza-i-tekhnologii/almanah/startups/bioprinteh) | [PDF карты](https://disk.yandex.ru/i/I1RQY5PSg6sClw) |
+| 21 | Ассоциация экономики океана | [Сайт](https://xn----7sbbaxpnbcpkidbf4u.xn--p1ai/) | [PDF карты](https://disk.yandex.ru/i/I1RQY5PSg6sClw) |
+| 22 | РГО | [Сайт](https://rgo.ru/), [ROR](https://ror.org/0534yfa71) | [rgo.ru](https://rgo.ru/favicon.svg?ver=3) |
+| 23 | Всероссийский морской конгресс | [Сайт](https://msk.nevacongress.com/) | [PDF карты](https://disk.yandex.ru/i/I1RQY5PSg6sClw) |
+| 24 | «Вселенная белого медведя» | [Сайт](https://polarbearuniverse.ru/) | [polarbearuniverse.ru](https://polarbearuniverse.ru/wp-content/uploads/2023/03/logotip_png.png) |
+| 25 | Рыбопромышленный форум | [Сайт](https://seafoodexporussia.com/) | [PDF карты](https://disk.yandex.ru/i/I1RQY5PSg6sClw) |
+| 26 | Конференция «Изучение водных и наземных экосистем» | [Сайт](https://conf.ibss-ras.ru/) | [PDF карты](https://disk.yandex.ru/i/I1RQY5PSg6sClw) |
+| 27 | MARESEDU | [Сайт](https://maresedu.com/), [Исследование уровня Балтийского моря](https://github.com/nikborovets/map-baltic-sea/blob/a74cc514309d4153d1b99cf1b78ef96d08c7c23d/README.md) | [PDF карты](https://disk.yandex.ru/i/I1RQY5PSg6sClw) |
+| 28 | КИМО | [Институт океанологии](https://ocean.ru/index.php/novosti-left/novosti-instituta/item/4138-v-siriuse-podveli-itogi-konferentsii-molodykh-okeanologov-kimo-2026) | [Партнёры ПУ](https://static.tildacdn.com/tild3639-3362-4632-b463-326638366161/image.png) |
+| 29 | Минобрнауки | [Справка](https://ru.wikipedia.org/wiki/%D0%9C%D0%B8%D0%BD%D0%B8%D1%81%D1%82%D0%B5%D1%80%D1%81%D1%82%D0%B2%D0%BE_%D0%BD%D0%B0%D1%83%D0%BA%D0%B8_%D0%B8_%D0%B2%D1%8B%D1%81%D1%88%D0%B5%D0%B3%D0%BE_%D0%BE%D0%B1%D1%80%D0%B0%D0%B7%D0%BE%D0%B2%D0%B0%D0%BD%D0%B8%D1%8F_%D0%A0%D0%BE%D1%81%D1%81%D0%B8%D0%B9%D1%81%D0%BA%D0%BE%D0%B9_%D0%A4%D0%B5%D0%B4%D0%B5%D1%80%D0%B0%D1%86%D0%B8%D0%B8), [ROR](https://ror.org/03vqfqr42) | [PDF карты](https://disk.yandex.ru/i/I1RQY5PSg6sClw) |
+| 30 | Росрыболовство | [Справка](https://ru.wikipedia.org/wiki/%D0%A4%D0%B5%D0%B4%D0%B5%D1%80%D0%B0%D0%BB%D1%8C%D0%BD%D0%BE%D0%B5_%D0%B0%D0%B3%D0%B5%D0%BD%D1%82%D1%81%D1%82%D0%B2%D0%BE_%D0%BF%D0%BE_%D1%80%D1%8B%D0%B1%D0%BE%D0%BB%D0%BE%D0%B2%D1%81%D1%82%D0%B2%D1%83), [Пример отраслевого конкурса](https://github.com/SerSmith/cif_pro_fish/blob/05845c4f30224f527649db8cc4d08342c29d6b92/README.md) | [Wikimedia](https://upload.wikimedia.org/wikipedia/commons/0/07/Emblem_of_the_Federal_Fisheries_Agency.svg) |
+| 31 | ННЦМБ ДВО РАН | [Сайт](http://www.imb.dvo.ru/index.php/ru/), [ROR](https://ror.org/03q3a8095) | [www.imb.dvo.ru](http://www.imb.dvo.ru/images/nscmb/images/logo/nscmb_logo.png) |
+| 32 | Институт океанологии им. Ширшова | [Сайт](https://ocean.ru/), [ROR](https://ror.org/00n1e1p60), [Ocean Decade № 175](https://github.com/DCO-Ocean-Data-Sharing/Ocean-Decade-Actions/blob/d3f7dd3b20fcce63cfabdc63afcd5e8c178ac39d/docs/175) | [PDF карты](https://disk.yandex.ru/i/I1RQY5PSg6sClw) |
+| 33 | ТОИ ДВО РАН | [Сайт](https://www.poi.dvo.ru/), [ROR](https://ror.org/05qc18f66), [Ocean Decade № 164](https://github.com/DCO-Ocean-Data-Sharing/Ocean-Decade-Actions/blob/d3f7dd3b20fcce63cfabdc63afcd5e8c178ac39d/docs/164) | [www.poi.dvo.ru](https://www.poi.dvo.ru/sites/default/files/%D0%97%D0%B0%D0%BA%D1%80%D1%83%D0%B3%D0%BB%D0%B5%D0%BD%D0%BD%D1%8B%D0%B9%20%D0%B2%D0%B0%D1%80%D0%B8%D0%B0%D0%BD%D1%82%20%D0%9B%D0%9E%D0%93%D0%9E%D0%A2%D0%98%D0%9F%D0%90%201.jpg) |
+| 34 | ЮНЦ РАН | [Справка](https://ru.wikipedia.org/wiki/%D0%AE%D0%B6%D0%BD%D1%8B%D0%B9_%D0%BD%D0%B0%D1%83%D1%87%D0%BD%D1%8B%D0%B9_%D1%86%D0%B5%D0%BD%D1%82%D1%80_%D0%A0%D0%90%D0%9D), [ROR](https://ror.org/053nrfb18), [Ocean Decade № 185](https://github.com/DCO-Ocean-Data-Sharing/Ocean-Decade-Actions/blob/d3f7dd3b20fcce63cfabdc63afcd5e8c178ac39d/docs/185) | [PDF карты](https://disk.yandex.ru/i/I1RQY5PSg6sClw) |
+| 35 | ФИЦКИА УрО РАН | [Сайт](https://fciarctic.ru/) | [Партнёры ПУ](https://static.tildacdn.com/tild3961-6235-4537-a436-656166363931/photo.png) |
+| 36 | ВНИРО | [Сайт](https://vniro.ru/index.php/ru/), [ROR](https://ror.org/00apb0c64) | [vniro.ru](https://vniro.ru/images/logo_vniro_ru.svg) |
+| 37 | ИПЭЭ РАН | [Сайт](https://sev-in.ru/), [ROR](https://ror.org/0577sef82) | [sev-in.ru](https://sev-in.ru/themes/gavias_tico/images/logo-sevin-ru.svg) |
+| 38 | Морской гидрофизический институт РАН | [Справка](https://ru.wikipedia.org/wiki/%D0%9C%D0%BE%D1%80%D1%81%D0%BA%D0%BE%D0%B9_%D0%B3%D0%B8%D0%B4%D1%80%D0%BE%D1%84%D0%B8%D0%B7%D0%B8%D1%87%D0%B5%D1%81%D0%BA%D0%B8%D0%B9_%D0%B8%D0%BD%D1%81%D1%82%D0%B8%D1%82%D1%83%D1%82), [ROR](https://ror.org/05961na22) | [PDF карты](https://disk.yandex.ru/i/I1RQY5PSg6sClw) |
+| 39 | ММБИ РАН | [Сайт](https://mmbi.info/), [ROR](https://ror.org/00hqnxt08) | [PDF карты](https://disk.yandex.ru/i/I1RQY5PSg6sClw) |
+| 40 | ИПМТ ДВО РАН | [Сайт](http://imtp.febras.ru/), [ROR](https://ror.org/00sj61m74) | [PDF карты](https://disk.yandex.ru/i/I1RQY5PSg6sClw) |
+| 41 | ААНИИ | [Сайт](https://aari.ru/), [ROR](https://ror.org/051w7zc95) | [Партнёры ПУ](https://static.tildacdn.com/tild3164-3231-4936-b264-666336353939/_.png) |
+| 42 | ФИЦ ИнБЮМ | [Сайт](https://ibss-ras.ru/), [ROR](https://ror.org/03qf4s180) | [PDF карты](https://disk.yandex.ru/i/I1RQY5PSg6sClw) |
+| 43 | ИФЗ РАН | [Сайт](https://ifz.ru/), [ROR](https://ror.org/056mrsz54) | [ifz.ru](https://ifz.ru/assets/main/images/blue-logo.jpg) |
+| 44 | ТИБОХ ДВО РАН | [Сайт](https://piboc.dvo.ru/), [ROR](https://ror.org/02x9fc857) | [PDF карты](https://disk.yandex.ru/i/I1RQY5PSg6sClw) |
+| 45 | ГОИН | [Сайт](https://www.oceanography.ru/), [ROR](https://ror.org/0302zgk11) | [PDF карты](https://disk.yandex.ru/i/I1RQY5PSg6sClw) |
+| 46 | Акустический институт им. Андреева | [Сайт](https://akin.ru/), [ROR](https://ror.org/01rbsaw22) | [akin.ru](https://akin.ru/wp-content/uploads/2025/12/cropped-cropped-%D0%9B%D0%BE%D0%B3%D0%BE2.jpg) |
+| 47 | ВНИИОкеангеология | [Сайт](https://vniio.ru/), [ROR](https://ror.org/01fe6wg83) | [vniio.ru](https://vniio.ru/upload/boxsol.bitcorp/caf/cafc362802f7132a831d089c44610486.png) |
+| 48 | ДВНИГМИ | [Сайт](https://ferhri.ru/) | [ferhri.ru](https://ferhri.ru/images/logo_ferhri150b.png) |
+| 49 | КамчатГТУ | [Сайт](https://kamchatgtu.ru/), [ROR](https://ror.org/01s48e916) | [PDF карты](https://disk.yandex.ru/i/I1RQY5PSg6sClw) |
+| 50 | ДВФУ и ИМО ДВФУ | [Сайт](https://study.dvfu.ru/), [ROR](https://ror.org/0412y9z21) | [Wikimedia](https://upload.wikimedia.org/wikipedia/ru/0/08/%D0%94%D0%92%D0%A4%D0%A3_%D0%BB%D0%BE%D0%B3%D0%BE.jpg) |
+| 51 | МИРЭА | [Справка](https://ru.wikipedia.org/wiki/%D0%9C%D0%98%D0%A0%D0%AD%D0%90_%E2%80%94_%D0%A0%D0%BE%D1%81%D1%81%D0%B8%D0%B9%D1%81%D0%BA%D0%B8%D0%B9_%D1%82%D0%B5%D1%85%D0%BD%D0%BE%D0%BB%D0%BE%D0%B3%D0%B8%D1%87%D0%B5%D1%81%D0%BA%D0%B8%D0%B9_%D1%83%D0%BD%D0%B8%D0%B2%D0%B5%D1%80%D1%81%D0%B8%D1%82%D0%B5%D1%82), [ROR](https://ror.org/04qrtgy16) | [Wikimedia](https://upload.wikimedia.org/wikipedia/commons/b/b2/%D0%A0%D0%A2%D0%A3_%D0%9C%D0%98%D0%A0%D0%AD%D0%90_%D0%BB%D0%BE%D0%B3%D0%BE%D1%82%D0%B8%D0%BF.jpg) |
+| 52 | КамГУ им. Витуса Беринга | [Справка](https://ru.wikipedia.org/wiki/%D0%9A%D0%B0%D0%BC%D1%87%D0%B0%D1%82%D1%81%D0%BA%D0%B8%D0%B9_%D0%B3%D0%BE%D1%81%D1%83%D0%B4%D0%B0%D1%80%D1%81%D1%82%D0%B2%D0%B5%D0%BD%D0%BD%D1%8B%D0%B9_%D1%83%D0%BD%D0%B8%D0%B2%D0%B5%D1%80%D1%81%D0%B8%D1%82%D0%B5%D1%82_%D0%B8%D0%BC%D0%B5%D0%BD%D0%B8_%D0%92%D0%B8%D1%82%D1%83%D1%81%D0%B0_%D0%91%D0%B5%D1%80%D0%B8%D0%BD%D0%B3%D0%B0), [ROR](https://ror.org/03aevhx31) | [PDF карты](https://disk.yandex.ru/i/I1RQY5PSg6sClw) |
+| 53 | МФТИ | [Справка](https://ru.wikipedia.org/wiki/%D0%9C%D0%BE%D1%81%D0%BA%D0%BE%D0%B2%D1%81%D0%BA%D0%B8%D0%B9_%D1%84%D0%B8%D0%B7%D0%B8%D0%BA%D0%BE-%D1%82%D0%B5%D1%85%D0%BD%D0%B8%D1%87%D0%B5%D1%81%D0%BA%D0%B8%D0%B9_%D0%B8%D0%BD%D1%81%D1%82%D0%B8%D1%82%D1%83%D1%82), [ROR](https://ror.org/00v0z9322), [Материалы ФАКТ МФТИ](https://github.com/Kefirphy/fakt-site/blob/f082f1a0f1569d8f4fc47451a383c2e6ab2632f9/README.md) | [МФТИ](https://github.com/klimf/MIPT-Endowmnet/blob/7dac66d2708c962c03c372186be7c4432b9913f6/app/images/MiptLogo.jpg) |
+| 54 | РГГМУ | [Сайт](https://rshu.ru/), [ROR](https://ror.org/04dew2c51) | [Партнёры ПУ](https://static.tildacdn.com/tild6131-3933-4231-a562-306537353338/image.png) |
+| 55 | МГУ | [Справка](https://ru.wikipedia.org/wiki/%D0%9C%D0%BE%D1%81%D0%BA%D0%BE%D0%B2%D1%81%D0%BA%D0%B8%D0%B9_%D0%B3%D0%BE%D1%81%D1%83%D0%B4%D0%B0%D1%80%D1%81%D1%82%D0%B2%D0%B5%D0%BD%D0%BD%D1%8B%D0%B9_%D1%83%D0%BD%D0%B8%D0%B2%D0%B5%D1%80%D1%81%D0%B8%D1%82%D0%B5%D1%82), [ROR](https://ror.org/010pmpe69) | [Wikimedia](https://upload.wikimedia.org/wikipedia/ru/4/4c/%D0%9C%D0%93%D0%A3_%D1%8D%D0%BC%D0%B1%D0%BB%D0%B5%D0%BC%D0%B0.png) |
+| 56 | ЮФУ | [Справка](https://ru.wikipedia.org/wiki/%D0%AE%D0%B6%D0%BD%D1%8B%D0%B9_%D1%84%D0%B5%D0%B4%D0%B5%D1%80%D0%B0%D0%BB%D1%8C%D0%BD%D1%8B%D0%B9_%D1%83%D0%BD%D0%B8%D0%B2%D0%B5%D1%80%D1%81%D0%B8%D1%82%D0%B5%D1%82), [ROR](https://ror.org/01tv9ph92) | [ЮФУ](https://github.com/Slava-Nik/cathedraSAIT/blob/248b1f37acd2d673c9e4327806b4af89d0d48a03/img/sfu-logo.png) |
+| 57 | Дальрыбвтуз | [Сайт](https://dalrybvtuz.ru/), [ROR](https://ror.org/03aj6fx58) | [PDF карты](https://disk.yandex.ru/i/I1RQY5PSg6sClw) |
+| 58 | САФУ | [Сайт](https://narfu.ru/), [ROR](https://ror.org/017kqpz20) | [Wikimedia](https://upload.wikimedia.org/wikipedia/ru/8/87/Northern_Arctic_Federal_University_Logo.png) |
+| 59 | СевГУ | [Справка](https://ru.wikipedia.org/wiki/%D0%A1%D0%B5%D0%B2%D0%B0%D1%81%D1%82%D0%BE%D0%BF%D0%BE%D0%BB%D1%8C%D1%81%D0%BA%D0%B8%D0%B9_%D0%B3%D0%BE%D1%81%D1%83%D0%B4%D0%B0%D1%80%D1%81%D1%82%D0%B2%D0%B5%D0%BD%D0%BD%D1%8B%D0%B9_%D1%83%D0%BD%D0%B8%D0%B2%D0%B5%D1%80%D1%81%D0%B8%D1%82%D0%B5%D1%82), [ROR](https://ror.org/00m88tr89) | [СевГУ](https://github.com/ainesskk/LibSevsuFront/blob/3f3eee509460f50c8be8087ad5a24b3f957401f9/src/assets/logo2.png) |
+| 60 | Плавучий университет | [Сайт](https://pu-ocean.ru/), [Материалы ФАКТ МФТИ](https://github.com/Kefirphy/fakt-site/blob/f082f1a0f1569d8f4fc47451a383c2e6ab2632f9/README.md) | [ФАКТ МФТИ](https://github.com/Kefirphy/fakt-site/blob/f082f1a0f1569d8f4fc47451a383c2e6ab2632f9/public/plavuchiy.webp) |
+| 61 | Фонд «Восход» | [Сайт](https://voskhod.vc/) | [voskhod.vc](https://voskhod.vc/wp-content/uploads/2025/02/voshod-logo.svg) |
+| 62 | РСХБ | [Справка](https://ru.wikipedia.org/wiki/%D0%A0%D0%BE%D1%81%D1%81%D0%B5%D0%BB%D1%8C%D1%85%D0%BE%D0%B7%D0%B1%D0%B0%D0%BD%D0%BA), [Витрина стартапов](https://rshbdigital.ru/window-innovation/gruppa-kompaniy-fisht) | [PDF карты](https://disk.yandex.ru/i/I1RQY5PSg6sClw) |
+| 63 | Фонд содействия инновациям | [Справка](https://ru.wikipedia.org/wiki/%D0%A4%D0%BE%D0%BD%D0%B4_%D1%81%D0%BE%D0%B4%D0%B5%D0%B9%D1%81%D1%82%D0%B2%D0%B8%D1%8F_%D1%80%D0%B0%D0%B7%D0%B2%D0%B8%D1%82%D0%B8%D1%8E_%D0%BC%D0%B0%D0%BB%D1%8B%D1%85_%D1%84%D0%BE%D1%80%D0%BC_%D0%BF%D1%80%D0%B5%D0%B4%D0%BF%D1%80%D0%B8%D1%8F%D1%82%D0%B8%D0%B9_%D0%B2_%D0%BD%D0%B0%D1%83%D1%87%D0%BD%D0%BE-%D1%82%D0%B5%D1%85%D0%BD%D0%B8%D1%87%D0%B5%D1%81%D0%BA%D0%BE%D0%B9_%D1%81%D1%84%D0%B5%D1%80%D0%B5), [ROR](https://ror.org/04cx3ye04), [Пример проекта для конкурса фонда](https://github.com/zactestmax/voxemote-demo/blob/4a997d79d0567e18c2b14c2b9f34ff64d49e2281/README.md) | [Wikimedia](https://upload.wikimedia.org/wikipedia/commons/d/dc/FASIE_RU_rgb_-_%D0%BE%D1%81%D0%BD%D0%BE%D0%B2%D0%BD%D0%BE%D0%B9.svg) |
+| 64 | Ocean Decade | [ЮНЕСКО](https://www.unesco.org/en/decades/ocean-decade), [Каталог проектов](https://github.com/DCO-Ocean-Data-Sharing/Ocean-Decade-Actions/blob/d3f7dd3b20fcce63cfabdc63afcd5e8c178ac39d/README.md) | [PDF карты](https://disk.yandex.ru/i/I1RQY5PSg6sClw) |
+| 65 | Десятилетие науки и технологий | [Сайт](https://xn--80aa3ak5a.xn--p1ai/), [Обзор инициативы](https://github.com/scinse2023/science2023/blob/8725d464bc39d9e887a79953516945456b6e4ba3/README.md) | [www.imb.dvo.ru](http://www.imb.dvo.ru/images/nscmb/images/logo_10_S&T_x300.png) |
