@@ -267,27 +267,31 @@ function switchTab(tab) {
   else resize();
 }
 all('[data-tab]').forEach(btn=>btn.onclick=()=>switchTab(btn.dataset.tab));
-function defaultColumns() {
-  const count=project.cards.length;
-  const width=id('overview').clientWidth;
-  const max=mobile.matches ? (width<520 ? 2 : 3) : Math.max(3,Math.floor(width/185));
-  if (count<=6 && !document.body.classList.contains('expanded')) return Math.min(max,count,3);
-  const height=Math.max(360,id('overview').clientHeight);
-  return clamp(Math.ceil(Math.sqrt(count*width*1.25/height)),1,Math.min(max,count));
-}
 function resize() {
-  if (!project || !id('overview').clientWidth) return;
+  const view=id('overview'), tiles=id('tiles');
+  if (!project || !view.clientWidth) return;
   const count=project.cards.length;
-  const base=defaultColumns();
-  const maximum=Math.max(base,Math.min(count,Math.floor(id('overview').clientWidth/125)));
+  const style=getComputedStyle(tiles), gap=parseFloat(style.columnGap);
+  const available=view.clientWidth-2*parseFloat(getComputedStyle(view).paddingLeft);
+  const minimum=mobile.matches ? 142 : 86;
+  const maximum=Math.min(count,Math.max(1,Math.floor((available+gap)/(minimum+gap))));
+  // Maximise thumbnail width subject to both the row and column limits.
+  // At the minimum readable size, allow scrolling instead of clipping.
+  const across=n=>(available+gap)/n-gap;
+  function fitWidth(n) {
+    const rows=Math.ceil(count/n);
+    const h=(view.clientHeight-4-(rows-1)*parseFloat(style.rowGap))/rows;
+    return Math.min(across(n),Math.floor((h-32)*.75));
+  }
+  let base=1;
+  for (let n=2; n<=maximum; n++) {
+    if (fitWidth(n)>fitWidth(base)) base=n;
+  }
+  if (count<=6 && !document.body.classList.contains('expanded')) base=Math.min(maximum,3);
   const cols=clamp(columns || base,1,maximum);
-  // Fit complete rows when the previews would still be legible. Long
-  // sequences keep a usable minimum size and scroll independently.
-  const rows=Math.ceil(count/cols);
-  const height=id('overview').clientHeight;
-  const fitWidth=Math.floor(((height-4-(rows-1)*20)/rows-32)*.75);
-  const width=columns ? 580 : Math.max(mobile.matches ? 146 : 162,fitWidth);
-  id('tiles').style.maxWidth=(width*cols+(cols-1)*parseFloat(getComputedStyle(id('tiles')).columnGap))+'px';
+  const autoWidth=Math.max(minimum,fitWidth(base));
+  const width=cols<base ? 580 : cols>base ? autoWidth*base/cols : autoWidth;
+  tiles.style.maxWidth=(width*cols+(cols-1)*gap)+'px';
   id('tiles').style.gridTemplateColumns='repeat('+cols+', minmax(0,1fr))';
   id('fit').textContent=Math.round(100*base/cols)+'%';
   id('smaller').disabled=cols>=maximum;
