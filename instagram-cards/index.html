@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, interactive-widget=resizes-content">
+  <title>Instagram Cards — Кирилл Снегур</title>
+  <link rel="icon" href="icon.svg" type="image/svg+xml">
+  <meta name="theme-color" content="#ffffff">
+  <link rel="stylesheet" href="../styles.css">
+  <link rel="stylesheet" href="../ds.css">
+  <link rel="stylesheet" href="cards.css">
+</head>
+<body>
+  <header class="mast">
+    <div class="brand">
+      <a href="../ru/" aria-label="Кирилл Снегур"><img src="../assets/signature-ru.svg" alt="Кирилл Снегур"></a>
+      <span class="slash">/</span><h1>Instagram Cards</h1>
+    </div>
+    <button id="project" aria-haspopup="true"><span></span><i data-icon="down"></i></button>
+    <div class="actions">
+      <span class="status" title="Черновик хранится в этом браузере"><i data-icon="check"></i><span id="saved">Сохранено</span></span>
+      <button id="undo" class="icon" title="Отменить (Ctrl + Z)" disabled><i data-icon="undo"></i></button>
+      <button id="redo" class="icon" title="Повторить (Ctrl + Shift + Z)" disabled><i data-icon="redo"></i></button>
+      <button id="export" class="primary"><i data-icon="download"></i>Экспорт</button>
+    </div>
+  </header>
+  <nav class="tabs" aria-label="Режим работы">
+    <button data-tab="script">Сценарий</button><button data-tab="gallery">Галерея</button>
+  </nav>
+  <main>
+    <section id="script" aria-label="Сценарий">
+      <header class="bar">
+        <h2>Сценарий</h2>
+        <button id="import" title="Импортировать фото отдельными карточками"><i data-icon="image"></i>Импорт</button>
+        <button id="add"><i data-icon="plus"></i>Карточка</button>
+      </header>
+      <div class="scroll" id="document">
+        <div id="rows"></div>
+        <button class="more" id="append"><i data-icon="plus"></i>Добавить карточку</button>
+      </div>
+    </section>
+    <section id="gallery" aria-label="Галерея">
+      <header class="bar">
+        <h2>Галерея <span id="count"></span></h2>
+        <div id="pager" hidden>
+          <button class="icon" id="back" title="К галерее (Esc)"><i data-icon="back"></i></button>
+          <button class="icon" id="prev" title="Предыдущая карточка"><i data-icon="left"></i></button>
+          <span id="position"></span>
+          <button class="icon" id="next" title="Следующая карточка"><i data-icon="right"></i></button>
+        </div>
+        <button id="grid" role="switch" aria-checked="false" title="Сетка 6 × 6, поля 100 px, интервал 20 px">Сетка <span></span></button>
+        <div class="zoom">
+          <button class="icon" id="smaller" title="Уменьшить"><i data-icon="minus"></i></button>
+          <button id="fit" title="Уместить все карточки">100%</button>
+          <button class="icon" id="larger" title="Увеличить"><i data-icon="plus"></i></button>
+        </div>
+        <button id="expand" class="icon" title="Развернуть галерею"><i data-icon="expand"></i></button>
+        <button id="done" class="primary" hidden>Готово</button>
+      </header>
+      <div class="scroll" id="overview">
+        <div id="tiles"></div>
+        <div class="dimensions">1080 × 1440 px</div>
+      </div>
+      <div id="studio" class="scroll" hidden>
+        <div class="preview"><div class="art"><canvas id="large" width="1080" height="1440"></canvas></div></div>
+        <aside>
+          <h3>Шаблон</h3>
+          <div id="layouts"></div>
+          <div id="photoTools">
+            <button id="photo" class="secondary"><i data-icon="image"></i><span>Заменить фото</span></button>
+            <button id="remove" class="icon" title="Убрать фото"><i data-icon="trash"></i></button>
+          </div>
+          <div id="crop" hidden>
+            <label>Масштаб<input type="range" id="scale" min="1" max="3" step=".01"></label>
+            <p>Перетащите фото на карточке</p>
+          </div>
+          <label>Размер текста<input type="range" min="50" max="175" id="size"></label>
+          <div class="line">Текст
+            <div class="align">
+              <button class="icon" title="По левому краю" data-align="left"><i data-icon="alignLeft"></i></button>
+              <button class="icon" title="По центру" data-align="center"><i data-icon="alignCenter"></i></button>
+              <button class="icon" title="По правому краю" data-align="right"><i data-icon="alignRight"></i></button>
+            </div>
+            <input id="ink" type="color" aria-label="Цвет текста">
+          </div>
+          <label id="base">Фон<input id="paper" type="color"></label>
+          <label id="shade">Затемнение<input type="range" min="0" max="85" id="dim"></label>
+          <label>Нумерация<input type="checkbox" id="number"></label>
+          <label>Рельеф<input type="checkbox" id="pattern"></label>
+          <button id="single" class="secondary"><i data-icon="download"></i>Скачать PNG</button>
+        </aside>
+      </div>
+    </section>
+  </main>
+  <div id="menu" popover></div>
+  <dialog>
+    <header><h2></h2><button class="icon" id="close" title="Закрыть"><i data-icon="close"></i></button></header>
+    <div id="contents"></div>
+  </dialog>
+  <div id="notice" role="status" popover="manual"></div>
+  <input hidden id="files" type="file" accept="image/png,image/jpeg,image/webp,image/avif,image/gif" multiple>
+  <input hidden id="restore" type="file" accept=".json">
+  <noscript>Для работы редактора нужен JavaScript.</noscript>
+  <script src="render.js"></script>
+  <script src="files.js"></script>
+  <script src="cards.js"></script>
+</body>
+</html>
