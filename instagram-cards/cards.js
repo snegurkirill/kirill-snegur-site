@@ -5,6 +5,7 @@ const id = key => document.getElementById(key);
 const pad = n => String(n).padStart(2,'0');
 const clamp = (n,min,max) => Math.min(Math.max(n,min),max);
 const paths = {
+  book:'M3 4h7v16H3zM14 5l5-1 3 15-5 1z',
   undo:'M9 5 4 10l5 5M4 10h10a6 6 0 0 1 6 6v2',
   redo:'m15 5 5 5-5 5m5-5H10a6 6 0 0 0-6 6v2',
   download:'M12 3v12m-5-5 5 5 5-5M4 15v4a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-4',
@@ -66,8 +67,11 @@ function loadImage(src) {
   const img = images.get(src);
   return img.complete && img.naturalWidth ? Promise.resolve(img) : img.decode().then(()=>img);
 }
+function copyCard(c) {
+  return c.template ? {...c,parts:c.parts.map(p=>({...p})),ratio:[...c.ratio]} : {...c};
+}
 function snapshot() {
-  return {name:project.name,cards:project.cards.map(card=>({...card}))};
+  return {name:project.name,cards:project.cards.map(copyCard)};
 }
 function checkpoint(key='') {
   if (!key || key!==group || Date.now()-lastChange>850) {
@@ -115,7 +119,7 @@ function travel(from,to) {
   if (selected>=project.cards.length) selected=-1;
   render();
   changed();
-  const next=field && row(index)?.querySelector('.'+field);
+  const next=field && row(index)?.querySelector('[data-field="'+field+'"]');
   if (next) {
     next.focus();
     next.setSelectionRange(position,position);
@@ -129,8 +133,12 @@ function draw(i) {
   const card=project.cards[i];
   const photo=images.get(card.src);
   const img=photo?.complete && photo.naturalWidth ? photo : null;
-  Art.paint(tile(i).querySelector('canvas'),card,i,project.cards.length,img,grid);
-  if (selected===i) Art.paint(id('large'),card,i,project.cards.length,img,grid);
+  const extra={secondary:images.get(card.secondary),avatar:images.get(card.avatar)};
+  Art.paint(tile(i).querySelector('canvas'),card,i,project.cards.length,img,grid,extra);
+  if (selected===i) {
+    const result=Art.paint(id('large'),card,i,project.cards.length,img,grid,extra);
+    if (result) showFit(card,result);
+  }
 }
 function fitText(field) {
   if (!field.offsetWidth) return;
@@ -139,7 +147,7 @@ function fitText(field) {
 }
 function focusText(i) {
   switchTab('script');
-  row(i).querySelector('.heading').focus();
+  row(i).querySelector('textarea')?.focus();
   row(i).scrollIntoView({block:'nearest'});
 }
 function insert(cards,at=project.cards.length,focus=true) {
@@ -154,7 +162,7 @@ function insert(cards,at=project.cards.length,focus=true) {
     tile(at).scrollIntoView({block:'nearest'});
   }
 }
-function add(at) {insert([{...blank}],at)}
+function add(at) {insert([emptyCard()],at)}
 id('add').onclick=id('append').onclick=()=>add();
 function move(i,to) {
   if (to===i) return;
@@ -169,7 +177,7 @@ function move(i,to) {
 function remove(i) {
   checkpoint();
   project.cards.splice(i,1);
-  if (!project.cards.length) project.cards.push({...blank});
+  if (!project.cards.length) project.cards.push(emptyCard());
   if (selected===i) selected=-1;
   else if (selected>i) selected--;
   render();
@@ -179,10 +187,11 @@ function remove(i) {
 function cardMenu(btn,i) {
   menu(btn,[
     ['edit','Настроить',()=>select(i)],
+    ['book','Сменить шаблон',()=>openLibrary(i)],
     ['image',project.cards[i].src?'Заменить фото':'Добавить фото',()=>choose(i)],
     ...(project.cards[i].src ? [['close','Убрать фото',()=>setPhoto(i,'')]] : []),
     ['plus','Добавить после',()=>add(i+1)],
-    ['copy','Дублировать',()=>insert([{...project.cards[i]}],i+1,false)],
+    ['copy','Дублировать',()=>insert([copyCard(project.cards[i])],i+1,false)],
     ...(i>0 ? [['up','Выше',()=>move(i,i-1)]] : []),
     ...(i<project.cards.length-1 ? [['lower','Ниже',()=>move(i,i+1)]] : []),
     ['download','Скачать PNG',()=>exportOne(i)],
@@ -195,7 +204,7 @@ function render() {
   id('count').textContent=count;
   id('rows').replaceChildren();
   id('tiles').replaceChildren();
-  const used=new Set(project.cards.map(card=>card.src));
+  const used=new Set(project.cards.flatMap(Library.sources));
   for (const src of images.keys()) if (!used.has(src)) images.delete(src);
   project.cards.forEach((card,i)=>{
     const num=pad(i+1);
@@ -225,9 +234,15 @@ function render() {
     }
     thumb.onclick=()=>choose(i);
     entry.querySelector('.options').onclick=e=>cardMenu(e.currentTarget,i);
+    if (card.template) {
+      buildParts(entry,card,i);
+      for (const src of [card.secondary,card.avatar]) {
+        if (src) loadImage(src).then(()=>{if (project.cards[i]===card) draw(i)}).catch(()=>notify('Не удалось открыть фото'));
+      }
+    }
     entry.querySelectorAll('textarea').forEach(field=>{
-      const key=field.dataset.field==='heading'?'title':'body';
-      field.value=card[key];
+      const key=field.dataset.field;
+      if (!card.template) field.value=key==='heading'?card.title:card.body;
       field.onfocus=()=>{
         if (selected!==-1 && selected!==i) {selected=i; updateView()}
         tile(i).classList.add('active');
@@ -236,7 +251,15 @@ function render() {
       field.onblur=()=>tile(i)?.classList.remove('active');
       field.oninput=()=>{
         checkpoint(i+key);
-        card[key]=field.value;
+        if (card.template) {
+          card.parts[Number(field.dataset.part)][field.dataset.prop]=field.value;
+          if (!card.ratio[1] && field.value) {
+            card.ratio=[80,20,0];
+            card.dim=42;
+            if (selected===i) updateInspector(card);
+          }
+        }
+        else card[key==='heading'?'title':'body']=field.value;
         fitText(field);
         draw(i);
         changed();
@@ -244,7 +267,11 @@ function render() {
       field.onkeydown=e=>{
         if (e.key!=='Enter' || e.isComposing) return;
         if (e.ctrlKey || e.metaKey) {e.preventDefault();add(i+1)}
-        else if (key==='title' && !e.shiftKey) {e.preventDefault();entry.querySelector('.body').focus()}
+        else if (field.classList.contains('heading') && !e.shiftKey) {
+          const inputs=[...entry.querySelectorAll('textarea')];
+          const next=inputs[inputs.indexOf(field)+1];
+          if (next) {e.preventDefault();next.focus()}
+        }
       };
     });
     id('rows').append(entry);
@@ -345,12 +372,13 @@ function updateView() {
   id('next').disabled=selected===project.cards.length-1;
   id('position').textContent=pad(selected+1)+' / '+pad(project.cards.length);
   const card=project.cards[selected];
-  const photo=!!(card.src && Art.layouts[card.layout][1]);
+  updateInspector(card);
+  const photo=!!(card.src && (card.template?card.ratio[0]:Art.layouts[card.layout][1]));
   id('crop').hidden=!photo;
   id('large').classList.toggle('movable',photo);
   id('remove').hidden=!card.src;
   $('#photo span').textContent=card.src?'Заменить фото':'Добавить фото';
-  id('base').hidden=Art.bleed(card.layout) && photo;
+  id('base').hidden=(card.template?Editorial.bleed(card):Art.bleed(card.layout)) && photo;
   id('shade').hidden=!id('base').hidden;
   for (const key of ['size','scale','paper','ink','dim']) id(key).value=card[key];
   for (const key of ['pattern','number']) id(key).checked=card[key];
@@ -381,7 +409,7 @@ for (const [key,[label,photo,text,position,size]] of Object.entries(Art.layouts)
     <path d="M${text.x} ${y+size+60}h${text.w}m-${text.w} 115h${text.w*.6}" stroke="${fill}" stroke-width="54"/></svg>`;
   button.onclick=()=>{
     const card=project.cards[selected];
-    if (key===card.layout) return;
+    if (key===card.layout || card.template) return;
     checkpoint();
     changeLayout(card,key);
     if (photo && !card.src) notify('Добавьте фото или перетащите его на карточку');
@@ -396,7 +424,7 @@ all('[data-align]').forEach(btn=>btn.onclick=()=>{
   updateView();
   changed();
 });
-all('aside input').forEach(input=>input.oninput=()=>{
+all('#size,#scale,#dim,#ink,#paper,#number,#pattern').forEach(input=>input.oninput=()=>{
   const key=input.id;
   checkpoint(selected+key);
   project.cards[selected][key]=input.type==='checkbox'?input.checked:input.type==='range'?+input.value:input.value;
@@ -407,7 +435,7 @@ const large=id('large');
 large.onpointerdown=e=>{
   const card=project.cards[selected],image=images.get(card.src);
   if (!large.classList.contains('movable') || !image?.naturalWidth) return;
-  const {extraX,extraY}=Art.crop(card,image);
+  const {extraX,extraY}=(card.template?Editorial:Art).crop(card,image);
   const zoom=1080/large.clientWidth, x=card.x, y=card.y;
   let active=false;
   large.setPointerCapture(e.pointerId);
@@ -434,12 +462,16 @@ id('remove').onclick=()=>setPhoto(selected,'');
 function setPhoto(i,src) {
   const card=project.cards[i];
   checkpoint();
-  if (src && !Art.layouts[card.layout][1]) {
+  if (card.template) {
+    if (src && !card.ratio[0]) {
+      card.flow='auto';card.ratio=[40,40,20];card.mark='none';
+    }
+  } else if (src && !Art.layouts[card.layout][1]) {
     const empty=!card.title && !card.body;
     changeLayout(card,empty?'poster':'bottom');
     if (empty) card.dim=0;
   }
-  if (!src) changeLayout(card,'text');
+  if (!src && !card.template) changeLayout(card,'text');
   Object.assign(card,{src,x:.5,y:.5,scale:1});
   render();
   changed();
@@ -452,7 +484,9 @@ async function importPhotos(files,index) {
     catch {errors++}
   }
   if (added.length && dest && project.cards.includes(dest)) setPhoto(project.cards.indexOf(dest),added.shift());
-  if (added.length) insert(added.map(src=>({...blank,src,layout:'poster',ink:'#ffffff',dim:0})),project.cards.length,false);
+  if (added.length) insert(added.map(src=>({
+    ...Library.apply('full',blank),src,dim:0,footer:'none'
+  })),project.cards.length,false);
   if (errors) notify('Не удалось открыть часть фото. Выберите JPG, PNG, WebP, GIF или AVIF.');
 }
 id('files').onchange=e=>{
@@ -562,15 +596,18 @@ function replace(next) {
   id('backup').onclick=backup;
 }
 function backup() {
-  Files.download(new Blob([JSON.stringify({version:1,...project})],{type:'application/json'}),project.name+'.json');
+  Files.download(new Blob([JSON.stringify({version:2,...project})],{type:'application/json'}),project.name+'.json');
+}
+function validImage(src) {
+  return typeof src==='string' && (!src || samples.includes(src) || /^data:image\/(jpeg|webp|png);base64,[a-z0-9+/]+=*$/i.test(src));
 }
 function valid(card) {
-  return card && Object.keys(blank).every(key=>typeof card[key]===typeof blank[key]) &&
+  return card && (card.template || (!card.parts && !card.secondary && !card.avatar)) && Object.keys(blank).every(key=>typeof card[key]===typeof blank[key]) &&
     Object.hasOwn(Art.layouts,card.layout) && ['left','right','center'].includes(card.align) &&
     [card.ink,card.paper].every(color=>/^#[a-f0-9]{6}$/i.test(color)) &&
     [card.x,card.y].every(n=>n>=0 && n<=1) && card.dim>=0 && card.dim<=85 &&
     card.size>=50 && card.size<=175 && card.scale>=1 && card.scale<=3 &&
-    (!card.src || samples.includes(card.src) || /^data:image\/(jpeg|webp|png);base64,[a-z0-9+/]+=*$/i.test(card.src));
+    (card.template===undefined || Library.valid(card)) && Library.sources(card).every(validImage);
 }
 id('restore').onchange=async e=>{
   const file=e.target.files[0];
@@ -578,17 +615,18 @@ id('restore').onchange=async e=>{
   if (!file) return;
   try {
     const {name,cards,version}=JSON.parse(await file.text());
-    if (version!==1 || typeof name!=='string' || !Array.isArray(cards) || !cards.length || !cards.every(valid)) throw Error();
-    for (const card of cards) if (card.src) await loadImage(card.src);
+    if (![1,2].includes(version) || typeof name!=='string' || !Array.isArray(cards) || !cards.length || !cards.every(valid)) throw Error();
+    for (const src of new Set(cards.flatMap(Library.sources))) await loadImage(src);
     replace({name,cards});
   } catch {notify('Не удалось прочитать проект. Выберите JSON из Instagram Cards.')}
 };
 id('project').onclick=e=>menu(e.currentTarget,[
   ['edit','Переименовать',rename],
-  ['plus','Новый проект',()=>replace({name:'Без названия',cards:[{...blank}]})],
+  ['plus','Новый проект',()=>replace({name:'Без названия',cards:[emptyCard()]})],
   ['download','Скачать проект',backup],
   ['folder','Открыть проект',()=>id('restore').click()],
-  ['image','Вернуть пример',()=>replace(example())]
+  ['book','Пример журнала',()=>replace(journal())],
+  ['image','Пример «На север»',()=>replace(example())]
 ]);
 
 let exporting=false;
@@ -598,7 +636,9 @@ async function exportImages(indices,format) {
   const btn=id('export'), original=btn.innerHTML;
   btn.disabled=true;
   try {
-    await Files.exportCards(snapshot(),indices,format,loadImage,(n,total)=>btn.textContent=n+' / '+total);
+    const copy=snapshot();
+    await typeReady;
+    await Files.exportCards(copy,indices,format,loadImage,(n,total)=>btn.textContent=n+' / '+total);
     notify('Готово. Файл передан браузеру для скачивания.');
   } catch {
     notify('Не удалось собрать файл. Проверьте доступность фотографий.');
@@ -623,7 +663,7 @@ id('export').onclick=()=>{
   id('scope').onchange();
 };
 document.addEventListener('keydown',e=>{
-  if (dialog.open || popup.matches(':popover-open')) return;
+  if (dialog.open || id('catalog').open || popup.matches(':popover-open')) return;
   if ((e.ctrlKey || e.metaKey) && (e.code==='KeyZ' || e.code==='KeyY')) {
     e.preventDefault();
     id(e.shiftKey || e.code==='KeyY'?'redo':'undo').click();
@@ -633,18 +673,17 @@ document.addEventListener('keydown',e=>{
     if (selected>=0) closeStudio();
     else if (document.body.classList.contains('expanded')) id('expand').click();
   }
-  if (selected<0 || e.target.matches('input,textarea')) return;
+  if (selected<0 || e.target.matches('input,textarea,select')) return;
   if (e.key==='ArrowLeft') id('prev').click();
   if (e.key==='ArrowRight') id('next').click();
 });
 async function start() {
   try {store=await Files.readDraft()}
   catch {$('.status svg')?.remove();id('saved').textContent='Без сохранения';notify('Автосохранение недоступно. Скачайте проект перед закрытием.')}
-  project=store?.draft || example();
+  project=store?.draft || journal();
   switchTab('gallery');
   render();
-  await Promise.all(['420','510'].map(weight=>document.fonts.load(weight+' 60px "Source Sans 3"','АЯAz01')));
+  await typeReady;
   all('textarea').forEach(fitText);
   project.cards.forEach((card,i)=>draw(i));
 }
-start();

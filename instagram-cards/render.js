@@ -187,12 +187,18 @@ const Art = (() => {
     return {blocks,rect,y,height,spacing};
   }
 
-  function paint(canvas,card,index,total,image,grid=false) {
+  function paint(canvas,card,index,total,image,grid=false,extra={}) {
     const ctx = canvas.getContext('2d');
     ctx.save();
     ctx.scale(canvas.width/width, canvas.height/height);
     ctx.fillStyle = card.paper;
     ctx.fillRect(0,0,width,height);
+    if (card.template) {
+      const result=Editorial.paint(ctx,card,index,total,image,extra);
+      if (grid) guides(ctx);
+      ctx.restore();
+      return result;
+    }
     if (image && layouts[card.layout][1]) picture(ctx,card,image);
     ctx.fillStyle = card.ink;
     const {blocks,rect,y,height:textHeight,spacing} = typeset(ctx,card);
