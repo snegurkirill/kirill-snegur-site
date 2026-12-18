@@ -91,8 +91,8 @@ const Files = (() => {
     for (const i of indices) {
       const card = project.cards[i];
       progress(files.length+1,indices.length);
-      const [photo,secondary,avatar] = await Promise.all([card.src,card.secondary,card.avatar].map(src=>src?loadImage(src):null));
-      Art.paint(canvas,card,i,project.cards.length,photo,false,{secondary,avatar});
+      const images = await Promise.all(card.photos.map(p=>loadImage(p.src)));
+      Canvas.paint(canvas,card,images,project.margin,i,project.cards.length);
       const blob = await new Promise(resolve=>canvas.toBlob(resolve,format==='png' ? 'image/png' : 'image/jpeg',.95));
       if (!blob) throw Error('Encoding failed');
       files.push([String(i+1).padStart(2,'0')+'.'+format,blob]);
