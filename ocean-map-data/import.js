@@ -1,0 +1,147 @@
+'use strict'
+;(()=>{
+  const box=$('importBox'), message=$('message'), upload=$('upload')
+  const norm=s=>String(s??'').trim().toLowerCase().replace(/ё/g,'е').replace(/\s+/g,' ').replace(/\s*\*$/,'')
+  const aliases={
+    name:['название','компания','название компании','организация','наименование','name','company'],
+    cat:['категория','категории','категория компании','category','cat'],
+    description:['описание','о компании','краткое описание','description','деятельность'],
+    site:['сайт','ссылка','website','url','site','веб-сайт'],
+    full:['полное название','полное наименование','full','full name']
+  }
+  const key=s=>Object.keys(aliases).find(k=>aliases[k].includes(norm(s)))
+  const category=s=>model.categories.find(c=>[c.name,c.id,c.name.replace(/ы$/,'')].some(v=>norm(v)===norm(s)))
+  const blank=()=>({name:'',cat:'',description:'',site:'',full:''})
+  function rowsOf(data){
+    const rows=data.map(row=>Array.from(row,v=>String(v??'').trim())).filter(row=>row.some(Boolean))
+    if(!rows.length)return []
+    const fields=rows[0].map(key)
+    const header=fields.includes('name')||fields.filter(Boolean).length>=2
+    if(header)rows.shift()
+    const keys=header?fields:Object.keys(aliases)
+    if(!header&&rows.some(r=>r.length>keys.length))throw Error('Добавьте заголовки столбцов или проверьте разделители.')
+    return rows.map(row=>{
+      const item=blank()
+      row.forEach((v,i)=>{if(keys[i])item[keys[i]]=v})
+      return item
+    })
+  }
+  function messages(text){
+    const result=[]
+    for(const block of text.split(/\n\s*\n/)){
+      let item=blank(), last=''
+      for(const line of block.split('\n').map(s=>s.trim()).filter(Boolean)){
+        const pair=line.match(/^([^:]{1,32}):\s*(.*)$/)
+        const field=pair&&key(pair[1])
+        if(field){
+          if(field==='name'&&item.name){result.push(item);item=blank()}
+          item[field]=pair[2]
+          last=field
+        }else if(/^https?:\/\/\S+$/i.test(line))item.site=line
+        else if(category(line))item.cat=line
+        else if(!item.name){
+          const parts=line.split(/\s+[—–-]\s+/)
+          item.name=parts.shift()
+          if(parts.length&&category(parts[0]))item.cat=parts.shift()
+          item.description=parts.join(' — ')
+        }else{
+          const target=last==='full'?'full':'description'
+          item[target]=(item[target]+' '+line).trim()
+        }
+      }
+      result.push(item)
+    }
+    return result
+  }
+  function parseText(raw,ext){
+    const text=raw.replace(/^\uFEFF/,'').replace(/\r\n?/g,'\n').replace(/^\n+|\n+$/g,'')
+    if(!ext||ext==='txt'){
+      const label=Object.values(aliases).flat().join('|')
+      const start=new RegExp('^\\s*('+label+')\\s*:','i')
+      if(start.test(text)){
+        const separator=new RegExp('[,;|]?[^\\S\\n]+(?=(?:'+label+')\\s*:)','gi')
+        return messages(text.replace(separator,String.fromCharCode(10)))
+      }
+    }
+    const first=text.split('\n')[0]
+    const del=['\t','|',';',','].find(d=>first.includes(d)&&
+      (d!==','||ext==='csv'||key(first.split(',')[0])||category(first.split(',')[1])))
+    if(!del&&!['csv','tsv'].includes(ext))return messages(text)
+    const parsed=Readers.Papa.parse(text,{delimiter:del||(ext==='tsv'?'\t':','),skipEmptyLines:'greedy'})
+    if(parsed.errors.length)throw Error('Проверьте кавычки и разделители в таблице.')
+    return rowsOf(parsed.data)
+  }
+  let pending=[], revision=0
+  function reset(){
+    pending=[]
+    $('preview').replaceChildren()
+    $('accept').disabled=true
+    $('report').textContent=''
+  }
+  function show(items){
+    const seen=new Set([...model.companies,...drafts].map(d=>norm(d.name)).filter(Boolean))
+    let duplicate=0
+    const entries=[]
+    for(const d of items){
+      if(!Object.values(d).some(Boolean))continue
+      const id=norm(d.name)
+      if(id&&seen.has(id)){duplicate++;continue}
+      if(id)seen.add(id)
+      const cat=category(d.cat)
+      const label=cat?.name||('Выберите категорию '+d.cat)
+      if(!cat&&d.cat)d.sourceCategory=d.cat
+      d.cat=cat?.id||''
+      if(/^[\wа-яё.-]+\.[a-zа-яё]{2,}(?:\/\S*)?$/i.test(d.site))d.site='https://'+d.site
+      const row=document.createElement('div')
+      row.textContent=[d.name||'Нет названия',label,d.description||'Нет описания',d.site,d.full].filter(Boolean).join(' · ')
+      entries.push(row)
+      pending.push(d)
+    }
+    $('preview').replaceChildren(...entries)
+    $('report').textContent='К добавлению — '+pending.length+' · Неполных — '+pending.filter(d=>!ready(d)).length+' · Пропущено дублей — '+duplicate
+    $('accept').disabled=!pending.length
+  }
+  async function read(file){
+    const ticket=++revision
+    reset()
+    try{
+      const ext=file?.name.split('.').pop().toLowerCase()
+      if((file?.size||message.value.length)>5000000)throw Error('Выберите файл меньше 5 МБ.')
+      let items
+      if(ext==='xlsx')items=rowsOf(await Readers.readSheet(file,1))
+      else{
+        if(file&&!['csv','tsv','txt'].includes(ext))throw Error('Сохраните файл в XLSX, CSV, TSV или TXT.')
+        let text=message.value
+        if(file){
+          const bytes=await file.arrayBuffer()
+          try{text=new TextDecoder('utf-8',{fatal:true}).decode(bytes)}
+          catch{text=new TextDecoder('windows-1251').decode(bytes)}
+        }
+        if(!text.trim())return
+        items=parseText(text,ext)
+      }
+      if(ticket!==revision)return
+      if(items.length>500)throw Error('Разделите список на части до 500 компаний.')
+      show(items)
+    }catch(error){
+      if(ticket===revision)$('report').textContent=extMessage(file,error)
+    }
+  }
+  function extMessage(file,error){
+    return file&&/\.xlsx$/i.test(file.name)&&!/[а-я]/i.test(error.message)?'Не удалось прочитать Excel. Проверьте первый лист или сохраните таблицу как CSV.':error.message
+  }
+  $('importOpen').onclick=()=>{box.showModal();message.focus()}
+  $('dismiss').onclick=()=>box.close()
+  box.onclose=()=>{revision++;reset();upload.value=message.value=''}
+  message.oninput=()=>{upload.value='';read()}
+  upload.onchange=()=>{if(upload.files.length){message.value='';read(upload.files[0])}}
+  $('accept').onclick=()=>{
+    for(const item of pending.slice().reverse()){drafts.push(item);addDraft(item)}
+    $('search').value=''
+    search()
+    persist()
+    update()
+    box.close()
+    document.querySelector('.grid').scrollTo(0,0)
+  }
+})()

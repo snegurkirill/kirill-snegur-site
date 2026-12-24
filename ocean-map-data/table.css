@@ -46,3 +46,10 @@ nav{height:auto;min-height:84px;flex-wrap:wrap;gap:4px;padding:5px 0}
 main{height:100dvh;display:flex;flex-direction:column}
 .grid{height:auto;flex:1}
 }
+#importOpen{font-size:13px;color:#575651}
+#importBox{width:min(580px,95vw)}
+#message{font:inherit;width:100%;border:1px solid #ddd;border-radius:6px;padding:10px;resize:vertical;margin-bottom:12px}
+#preview{max-height:24vh;overflow:auto;overflow-wrap:anywhere;margin-bottom:12px}
+#preview div{border-top:1px solid #eee;padding:6px 0}
+#accept{background:#2379cd;color:white}
+#accept:disabled{opacity:.45}

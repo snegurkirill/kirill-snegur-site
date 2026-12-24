@@ -5,13 +5,14 @@
 <meta name="robots" content="noindex,nofollow">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data:; frame-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; connect-src 'self' https://api.github.com; base-uri 'none'; form-action 'none'">
 <title>Организации · Экономика океана</title>
-<link rel="stylesheet" href="table.css?v=2">
+<link rel="stylesheet" href="table.css?v=3">
 <main>
 <nav>
 <select id="version" aria-label="Версия витрины"><option value="ocean-map-concept">Тестовая витрина</option><option value="ocean-map">Основная витрина</option></select>
 <small id="count"></small>
 <span id="status" role="status"></span>
 <input id="search" type="search" placeholder="Поиск" aria-label="Поиск">
+<button id="importOpen" disabled>Импорт</button>
 <button id="add" disabled>＋ Добавить компанию</button>
 <button id="publish" disabled>Опубликовать</button>
 </nav>
@@ -27,5 +28,20 @@
 <footer><button type="button" id="cancel">Отмена</button><button id="submit">Опубликовать</button></footer>
 </form>
 </dialog>
-<script src="table.js?v=2"></script>
+<dialog id="importBox" aria-labelledby="importTitle">
+<strong id="importTitle">Импорт компаний</strong>
+<p>Вставьте сообщение или строки таблицы. Разделяйте сообщения пустой строкой.</p>
+<textarea id="message" aria-label="Сообщение" rows="6" placeholder="Название: Морской проект
+Категория: Стартапы
+Описание: Датчики для подводных исследований
+Сайт: https://example.org"></textarea>
+<label>Или загрузите таблицу<input id="upload" type="file" accept=".xlsx,.csv,.tsv,.txt"></label>
+<small>Excel (первый лист), CSV, TSV или TXT. Без заголовков используйте порядок «Название | Категория | Описание | Сайт | Полное название».</small>
+<p role="status" id="report"></p>
+<div id="preview"></div>
+<footer><button id="dismiss">Отмена</button><button id="accept" disabled>Добавить в таблицу</button></footer>
+</dialog>
+<script src="table.js?v=3"></script>
+<script src="readers.js"></script>
+<script src="import.js"></script>
 </html>

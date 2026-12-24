@@ -41,7 +41,7 @@ function addDraft(draft){
     field.setAttribute('aria-label',title+' новой компании')
     if(select){
       field.required=true
-      field.add(new Option('Выберите категорию',''))
+      field.add(new Option(draft.sourceCategory?'Уточните — '+draft.sourceCategory:'Выберите категорию',''))
       for(const c of model.categories)field.add(new Option(c.name,c.id))
       field.value=draft.cat
       field.style.backgroundColor=colors[field.selectedIndex-1]||'#eee'
@@ -81,7 +81,7 @@ const format = data => JSON.stringify(data,null,1)
 
 function update(){
   const count=edits.size+drafts.filter(ready).length
-  $('add').disabled=busy||!model
+  $('importOpen').disabled=$('add').disabled=busy||!model
   $('publish').disabled = busy || !count
   $('publish').textContent = 'Опубликовать'+(count?' · '+count:'')
 }
