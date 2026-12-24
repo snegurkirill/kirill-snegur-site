@@ -14,7 +14,7 @@ const draftKey = ()=>'ocean-drafts:'+version
 const ready = row=>required.every(key=>row[key]?.trim())
 function persist(){
   if(shared){
-    $('status').textContent=dirtyShared()?'Есть несохранённые черновики':''
+    schedule()
     return
   }
   try{
@@ -25,6 +25,7 @@ function persist(){
   }
 }
 function addDraft(draft){
+  if(shared&&!draft.uid)draft.uid=crypto.randomUUID()
   const row=$('rows').insertRow(0)
   row.className='draft'
   const remove=document.createElement('button')
@@ -95,7 +96,7 @@ const encode = text => btoa(Array.from(new TextEncoder().encode(text), n=>String
 const format = data => JSON.stringify(data,null,1)
 
 function update(){
-  sharedControls()
+  $('version').disabled=busy||syncing
   const count=edits.size+drafts.filter(publishable).length
   $('importOpen').disabled=$('add').disabled=busy||!model
   $('publish').disabled = busy || !count || Boolean(dirtyShared())
@@ -176,20 +177,22 @@ async function load(){
     const text=await res.text()
     const data=JSON.parse(text.split('window.OCEAN_MAP = ')[1].replace(/;\s*$/,''))
     if(!text.includes(format(data)))throw Error()
+    const remote=key?await api(selected):null
     version=selected
     source=text
     model=data
-    shared=null
+    shared=remote?snapshot(remote):null
     chosen.clear()
-    drafts=[]
-    try{drafts=JSON.parse(localStorage.getItem(draftKey())||'[]')}catch{}
+    drafts=remote?.rows||[]
+    if(!shared)try{drafts=JSON.parse(localStorage.getItem(draftKey())||'[]')}catch{}
     edits.clear()
     $('search').value=''
     draw()
-    persist()
+    if(shared)$('status').textContent='Синхронизировано'
+    else persist()
   }catch{
     if(version)$('version').value=version
-    $('status').textContent='Не удалось загрузить витрину. Обновите страницу.'
+    $('status').textContent=key?'Проверьте ссылку и обновите страницу':'Не удалось загрузить витрину. Обновите страницу.'
   }finally{
     busy=false
     $('rows').inert=false
@@ -240,7 +243,7 @@ dialog.querySelector('form').onsubmit=async e=>{
       return response.json()
     }
     const publishingShared=shared&&drafts.some(publishable)
-    if(publishingShared&&(await fetchDrafts(shared.token)).sha!==shared.sha)throw Error('Общие черновики изменились. Обновите список и проверьте выбор.')
+    if(publishingShared&&(await api(version)).rev!==shared.rev)throw Error('Общие черновики изменились. Закройте окно и проверьте выбор после синхронизации.')
     const current=await api({})
     if(decode(current.content)!==source)throw Error(conflict)
     const next=structuredClone(model)
