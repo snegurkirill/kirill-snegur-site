@@ -1,0 +1,145 @@
+.medium,header h2 {line-height:24px}
+.medium {margin-top:2px}
+header h2 {margin-top:-2px}
+main {
+  width:min(1178px,calc(100% - 368px));
+  padding-bottom:60px;
+  position:relative;
+}
+.collection {
+  display:grid;
+  grid-template-columns:repeat(5,minmax(0,1fr));
+  gap:12px;
+}
+.setting {
+  position:absolute;
+  top:34px;
+  left:calc(100% + min(9.64vw,185px));
+  transform:translateX(-50%);
+  display:grid;
+  justify-items:center;
+  gap:64px;
+  margin:0;
+  white-space:nowrap;
+}
+.setting button {padding:10px 0;margin:-10px 0}
+.setting button:hover {color:#ddd}
+figure {
+  container-type:inline-size;
+  background:var(--field);
+  color:#fff;
+  border-radius:12px;
+  overflow:hidden;
+  margin:0;
+  display:flex;
+  flex-direction:column;
+  width:100%;
+  aspect-ratio:3/4;
+  min-width:0;
+  min-height:0;
+}
+.frame {
+  background:#000;
+  width:100%;
+  flex:auto;
+  min-height:0;
+  position:relative;
+  cursor:zoom-in;
+}
+.frame:focus-visible {outline-offset:-3px}
+.frame img {
+  position:absolute;
+  inset:0;
+  width:100%;
+  height:100%;
+  object-fit:contain;
+}
+.cropped .frame img {object-fit:cover}
+figcaption {
+  font-size:clamp(8px,3.54cqw,10px);
+  line-height:1.25;
+  white-space:pre-line;
+  overflow-wrap:anywhere;
+  padding:1em 4.85cqw 1.5em;
+  min-height:9em;
+  max-height:46%;
+  flex:none;
+  overflow:auto;
+  scrollbar-width:thin;
+}
+.no-captions figcaption,figcaption:empty {display:none}
+#add {align-self:start}
+.collection.drag {outline:1px dashed #aaa;outline-offset:6px}
+dialog {
+  width:fit-content;
+  max-width:100%;
+  max-height:100dvh;
+  background:none;
+  border-radius:0;
+  padding:0;
+  box-shadow:none;
+  overflow:auto;
+}
+dialog::backdrop {background:#121212f5}
+body:has(dialog[open]) {overflow:hidden}
+dialog img {
+  display:block;
+  width:min(84vw,1300px);
+  height:76dvh;
+  object-fit:contain;
+}
+dialog .close,dialog .prev,dialog .next {
+  position:fixed;
+  width:44px;
+  height:44px;
+  display:grid;
+  place-items:center;
+  padding:0;
+  font:28px/1 "ONY One",sans-serif;
+  background:#232323bf;
+  border-radius:50%;
+  z-index:1;
+}
+.close,.next {right:2vw}
+.close {top:2vh}
+.prev,.next {top:calc(50% - 22px)}
+.prev {left:2vw}
+dialog .description,dialog form {
+  width:min(620px,86vw);
+  margin:22px auto 0;
+  white-space:pre-line;
+  overflow-wrap:anywhere;
+  font-size:15px;
+  line-height:1.35;
+}
+.description:empty {display:none}
+dialog textarea {padding:12px;border-radius:10px;background:#282828;color:#fff;resize:vertical;width:100%}
+dialog .actions {margin-top:8px;justify-content:space-between}
+.remove {color:#fcb7a9}
+@media (max-width:1800px) {
+  .setting {left:calc(100% + (100vw - 100%)/4)}
+}
+@media (max-width:1350px) {
+  main {width:calc(100% - 60px);max-width:1178px;margin-top:32px}
+  .setting {
+    position:static;transform:none;
+    display:flex;justify-content:center;gap:40px;
+    margin:0 auto 32px;
+  }
+}
+@media (max-width:1040px) {
+  .collection {grid-template-columns:repeat(4,minmax(0,1fr))}
+}
+@media (max-width:810px) {
+  .collection {grid-template-columns:repeat(3,minmax(0,1fr))}
+}
+@media (max-width:620px) {
+  main {width:calc(100% - 28px);margin-top:24px}
+  .setting {gap:24px;margin-bottom:24px}
+  .collection {grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+  figcaption {min-height:0;padding:8px;font-size:9px}
+  dialog img {width:100vw;height:65dvh}
+  dialog .prev,dialog .next,dialog .close {width:36px;height:36px}
+}
+.description a {color:inherit;text-decoration:underline;text-underline-offset:3px;text-decoration-color:#888}
+.description a:hover {text-decoration-color:white}

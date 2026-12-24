@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#373737">
+  <title>Подземные ЦОД · Фото · Техническая эстетика</title>
+  <link rel="icon" type="image/svg+xml" href="../instagram-cards/icon.svg">
+  <link rel="stylesheet" href="../styles.css">
+  <link rel="stylesheet" href="../instagram-cards/cards.css?v=4">
+  <link rel="stylesheet" href="./photos.css">
+</head>
+<body>
+  <header>
+    <h1>техническая эстетика • дизайн-система</h1>
+    <div class="timeline" aria-label="Период" aria-disabled="true">
+      <span>прошлое</span><span aria-current="true">настоящее</span><span>будущее</span>
+    </div>
+    <div class="medium">фото</div>
+    <h2>Подземные ЦОД</h2>
+  </header>
+  <main>
+    <aside class="setting" aria-label="Отображение фотографий">
+      <button id="fit" type="button" role="switch" aria-checked="true">реальный размер</button>
+      <button id="captions" type="button" role="switch" aria-checked="true">подписи</button>
+    </aside>
+    <section class="collection" aria-label="Подземные ЦОД">
+      <button id="add" type="button" class="plus" aria-label="Добавить фотографии" title="Добавить фотографии"></button>
+    </section>
+  </main>
+  <input id="files" type="file" accept="image/jpeg,image/png,image/webp,image/avif,image/gif" multiple hidden>
+  <dialog aria-label="Просмотр фотографии">
+    <button class="close" type="button" aria-label="Закрыть">×</button>
+    <button class="prev" type="button" aria-label="Предыдущая фотография">‹</button>
+    <img alt="">
+    <button class="next" type="button" aria-label="Следующая фотография">›</button>
+    <div class="description"></div>
+    <form hidden>
+      <textarea rows="3" placeholder="Добавить подпись" aria-label="Подпись"></textarea>
+      <div class="actions">
+        <button type="button" class="remove">Удалить фото</button>
+        <button type="submit">Сохранить</button>
+      </div>
+    </form>
+  </dialog>
+  <div id="notice" role="status" popover="manual"></div>
+  <noscript>Для показа фотографий включите JavaScript.</noscript>
+  <script type="module" src="./photos.js"></script>
+</body>
+</html>
