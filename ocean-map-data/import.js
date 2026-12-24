@@ -53,6 +53,76 @@
     }
     return result
   }
+  // Match identity clues near the company name, never infer from the URL.
+  const kinds=[
+    ['startups',/стартап|стартап-команда|startup/i],
+    ['accel',/акселератор|технопарк|бизнес[- ]инкубатор/i],
+    ['assoc',/ассоциаци[яи]|союз /i],
+    ['research',/исследовательский (?:институт|центр)|научный центр|нии(?:\s|$)|институт океан/i],
+    ['edu',/университет|колледж|академия|морская школа/i],
+    ['events',/конференция|выставка|форум /i],
+    ['finance',/венчурный фонд|инвестиционный фонд/i],
+    ['gov',/министерство|федеральное агентство/i],
+    ['project',/научно-образовательный проект/i],
+    ['init',/общественная инициатива/i],
+    ['commercial',/компания|производитель|ооо\s|ао\s|предприятие/i]
+  ]
+  function prose(block){
+    const d=blank()
+    let text=block.trim()
+      .replace(/^(?:переслано от|пересланное сообщение|forwarded from|[^\n]{1,60},? \[\d\d[./]\d\d[./]\d{2,4}[^\]]*\])[^\n]*\n/gim,'')
+      .replace(/^(?:привет(?:ствую)?|добрый (?:день|вечер)|здравствуйте|коллеги)[!,.\s]+/i,'')
+      .replace(/^(?:добавьте|добавить|внесите|посмотрите|вот)\s*(?:,?\s*пожалуйста,?)?\s*(?:на витрину|в каталог|в витрину)?\s*/i,'')
+      .replace(/^(?:контакты?|телефон|тел\.|почта|e-?mail|с уважением|спасибо)[\s,:!].*$/gim,'')
+      .replace(/\S+@\S+|(?:\+7|8)(?:[\s()-]*\d){10}/g,'')
+      .replace(/(?:https?:\/\/|www\.)[^\s<>«»"]+|(?:[\wа-яё-]+\.)+(?:ru|рф|com|org|io|net|tech|ai|su|pro|space|dev|online)(?![\wа-яё])(?:\/[^\s]*)?/gi,url=>{
+        const link=url.replace(/[.,;:!?)]+$/,'')
+        if(!d.site)d.site=/^https?:/i.test(link)?link:'https://'+link
+        return ''
+      })
+      .replace(/(?:^|\s)(?:(?:наш|их|официальный)\s+)?(?:сайт|подробнее|ссылка|веб-сайт)\s*[:—-]?\s*(?=$|\n)/gim,'\n')
+      .trim()
+    const lines=text.split(/\n+/).map(s=>s.trim()).filter(Boolean)
+    const explicit=lines.find(s=>category(s))
+    if(explicit)text=lines.filter(s=>s!==explicit).join('\n')
+    const separated=text.split(/\s+[—–-]\s+/)
+    if(separated.length>=3&&category(separated[1])){
+      d.name=separated.shift()
+      d.cat=separated.shift()
+      d.description=separated.join(' — ')
+      return d
+    }
+    const quote=text.match(/^[^«“"\n]{0,75}[«“"]([^»”"\n]{1,100})[»”"]/)
+    text=text.replace(/^(?:мы\s*[—–-]\s*|мы из (?:компании )?|представляю (?:компанию )?)/i,'')
+    const parts=text.split(/\s+[—–-]\s+|\n+|[.!?]\s+|[, ]+(?=(?:разрабатыва|созда[её]|производ|занима|проектиру|дела[ею]|выпуска|предлага|специализиру|стро[ия]|поставля|исследу|помога|работа|предоставля|внедря|изготавлива|оказыва))/i)
+    let name=quote?quote[1]:parts[0]
+    let rest=quote?text.slice(text.indexOf(quote[1])+quote[1].length+1):text.slice(name.length)
+    name=name.replace(/^(?:мы\s*[—–-]?\s*|представляю\s+|это\s+)?(?:стартап|компания|компанию|проект|команда)\s+/i,'').trim()
+    if(!quote&&(/^(?:мы|наш[аи]?|разрабатываем|создаём|занимаемся|производим|делаем|ищем|привет|добрый|меня зовут)(?:\s|$)/i.test(name)||name.length>75)){
+      name=''
+      rest=text
+    }
+    d.name=name.replace(/[.,:;]+$/,'')
+    d.description=rest.replace(/^[\s.,:;!—–-]+/,'').replace(/^(?:описание|о компании)\s*:\s*/i,'').replace(/\s+/g,' ').trim()
+    const intro=quote?quote[0]:parts[0]
+    const clues=intro+' '+d.description.replace(/^это\s+/i,'').split(/[,.\n]/)[0].split(/\s+/).slice(0,3).join(' ')
+    const kind=kinds.find(([,re])=>re.test(clues))
+    d.cat=explicit||kind?.[0]||''
+    if(category(d.description)||/^(?:это )?(?:стартап|компания|проект)\.?$/i.test(d.description))d.description=''
+    return d
+  }
+  function freeText(text){
+    const blocks=text.split(/\n\s*\n|\n(?=\s*(?:\d+[.)]|[•▪])\s+)/)
+    const result=[]
+    for(let block of blocks){
+      block=block.replace(/^\s*(?:\d+[.)]|[•▪])\s+/,'')
+      const previous=result.at(-1)
+      if(previous&&(/^(?:сайт|https?:|www\.|мы |наш[аи]? |занимаемся|разрабатываем|созда[её]м|производим)/i.test(block)||category(block))){
+        result[result.length-1]+='\n'+block
+      }else if(!/^(?:привет|здравствуйте|добрый день|спасибо)[!.]?\s*$/i.test(block))result.push(block)
+    }
+    return result.map(prose)
+  }
   function parseText(raw,ext){
     const text=raw.replace(/^\uFEFF/,'').replace(/\r\n?/g,'\n').replace(/^\n+|\n+$/g,'')
     if(!ext||ext==='txt'){
@@ -66,7 +136,10 @@
     const first=text.split('\n')[0]
     const del=['\t','|',';',','].find(d=>first.includes(d)&&
       (d!==','||ext==='csv'||key(first.split(',')[0])||category(first.split(',')[1])))
-    if(!del&&!['csv','tsv'].includes(ext))return messages(text)
+    if(!del&&!['csv','tsv'].includes(ext)){
+      if(text.split('\n').some(line=>key(line.split(':')[0])&&line.includes(':')&&!/^сайт:/i.test(line)))return messages(text)
+      return freeText(text)
+    }
     const parsed=Readers.Papa.parse(text,{delimiter:del||(ext==='tsv'?'\t':','),skipEmptyLines:'greedy'})
     if(parsed.errors.length)throw Error('Проверьте кавычки и разделители в таблице.')
     return rowsOf(parsed.data)
@@ -93,12 +166,35 @@
       d.cat=cat?.id||''
       if(/^[\wа-яё.-]+\.[a-zа-яё]{2,}(?:\/\S*)?$/i.test(d.site))d.site='https://'+d.site
       const row=document.createElement('div')
-      row.textContent=[d.name||'Нет названия',label,d.description||'Нет описания',d.site,d.full].filter(Boolean).join(' · ')
+      if(items.length===1&&message.value){
+        row.className='review'
+        for(const [field,title] of columns){
+          if(field==='full'&&!d.full)continue
+          const caption=document.createElement('label')
+          caption.textContent=title
+          const control=document.createElement(field==='cat'?'select':field==='description'?'textarea':'input')
+          if(field==='cat'){
+            control.add(new Option(d.sourceCategory||'Выберите категорию',''))
+            for(const c of model.categories)control.add(new Option(c.name,c.id))
+          }
+          control.value=d[field]
+          control.placeholder=field==='site'?'Необязательно':'Уточните'
+          control.oninput=()=>{
+            d[field]=control.value.trim()
+            const exists=d.name&&[...model.companies,...drafts].some(c=>norm(c.name)===norm(d.name))
+            $('accept').disabled=Boolean(exists)||!Object.values(d).some(Boolean)
+            $('report').textContent=exists?'Такое название уже есть в таблице':ready(d)?'Проверьте поля перед добавлением':'Недостающие поля можно заполнить в таблице'
+          }
+          caption.append(control)
+          row.append(caption)
+        }
+      }else row.textContent=[d.name||'Нет названия',label,d.description||'Нет описания',d.site,d.full].filter(Boolean).join(' · ')
       entries.push(row)
       pending.push(d)
     }
     $('preview').replaceChildren(...entries)
     $('report').textContent='К добавлению — '+pending.length+' · Неполных — '+pending.filter(d=>!ready(d)).length+' · Пропущено дублей — '+duplicate
+    if(items.length===1&&message.value&&pending.length)$('report').textContent=ready(pending[0])?'Проверьте распознанные поля':'Недостающие поля можно заполнить в таблице'
     $('accept').disabled=!pending.length
   }
   async function read(file){
