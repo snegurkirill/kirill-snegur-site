@@ -147,13 +147,35 @@
   let pending=[], revision=0, skipped=0
   const source=$('importSource'), preview=$('preview'), next=$('next'), accept=$('accept')
   const existing=()=>new Set([...model.companies,...drafts].map(d=>norm(d.name)).filter(Boolean))
+  let page=0
+  function fit(){
+    if(preview.hidden)return
+    preview.children[page]?.querySelectorAll('textarea').forEach(field=>{
+      field.style.height='auto'
+      field.style.height=field.scrollHeight+'px'
+    })
+  }
+  function display(index){
+    page=Math.max(0,Math.min(index,pending.length-1))
+    Array.from(preview.children).forEach((card,i)=>{card.hidden=i!==page})
+    $('pager').hidden=preview.hidden||pending.length<2
+    $('position').textContent=(page+1)+' из '+pending.length
+    $('prevCard').disabled=!page
+    $('nextCard').disabled=page>=pending.length-1
+    fit()
+    box.scrollTop=0
+  }
+  $('prevCard').onclick=()=>display(page-1)
+  $('nextCard').onclick=()=>display(page+1)
+  window.addEventListener('resize',fit)
   function stage(review){
     source.hidden=next.hidden=review
     preview.hidden=accept.hidden=$('back').hidden=!review
     $('importTitle').textContent=review?'Предпросмотр карточек':'Импорт компаний'
-    box.scrollTop=0
+    display(page)
   }
   function reset(){
+    page=0
     pending=[]
     skipped=0
     preview.replaceChildren()
@@ -162,18 +184,18 @@
   }
   function validate(){
     const seen=existing()
-    let conflict=false
+    let conflict=0
     pending.forEach((item,i)=>{
       const card=preview.children[i]
       const missing=columns.filter(([key])=>required.includes(key)&&!item[key]).map(([,title])=>title.toLowerCase())
       const name=norm(item.name)
       const duplicate=name&&seen.has(name)
       if(name)seen.add(name)
-      if(duplicate)conflict=true
+      if(duplicate&&!conflict)conflict=i+1
       card.querySelector('small').textContent=duplicate?'Название повторяется':missing.length?'Не заполнено — '+missing.join(', '):''
     })
-    accept.disabled=conflict||!pending.length
-    $('report').textContent='К добавлению — '+pending.length+(skipped?' · Пропущено дублей — '+skipped:'')
+    accept.disabled=Boolean(conflict)||!pending.length
+    $('report').textContent=conflict?'Название повторяется в карточке № '+conflict:'К добавлению — '+pending.length+(skipped?' · Пропущено дублей — '+skipped:'')
   }
   function show(items){
     const seen=existing()
@@ -195,20 +217,31 @@
       remove.onclick=()=>{
         pending.splice(pending.indexOf(d),1)
         card.remove()
+        display(page)
         validate()
       }
       card.append(remove)
       for(const [field,title] of columns){
         const caption=document.createElement('label')
         caption.textContent=title
-        const control=document.createElement(field==='cat'?'select':field==='description'?'textarea':'input')
+        caption.className=field
+        const control=document.createElement(field==='cat'?'select':'textarea')
         if(field==='cat'){
           control.add(new Option(d.sourceCategory?'Уточните — '+d.sourceCategory:'Выберите категорию',''))
           for(const c of model.categories)control.add(new Option(c.name,c.id))
         }
         control.value=d[field]
+        control.setAttribute('aria-label',title)
+        if(field!=='cat')control.rows=1
+        function syncCategory(){
+          caption.dataset.value=control.selectedOptions[0].textContent
+          caption.style.setProperty('--tag',colors[control.selectedIndex-1]||'#f2f2f1')
+        }
+        if(field==='cat')syncCategory()
         control.oninput=()=>{
           d[field]=control.value.trim()
+          if(field==='cat')syncCategory()
+          fit()
           validate()
         }
         caption.append(control)
@@ -222,9 +255,8 @@
       return
     }
     stage(true)
-    preview.scrollTop=0
     validate()
-    preview.querySelector('input').focus({preventScroll:true})
+    $('back').focus({preventScroll:true})
   }
   async function read(file){
     if(preview.children.length){stage(true);validate();return}

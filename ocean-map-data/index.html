@@ -5,7 +5,7 @@
 <meta name="robots" content="noindex,nofollow">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data:; frame-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; connect-src 'self' https://api.github.com; base-uri 'none'; form-action 'none'">
 <title>Организации · Экономика океана</title>
-<link rel="stylesheet" href="table.css?v=5">
+<link rel="stylesheet" href="table.css?v=6">
 <main>
 <nav>
 <select id="version" aria-label="Версия витрины"><option value="ocean-map-concept">Тестовая витрина</option><option value="ocean-map">Основная витрина</option></select>
@@ -29,7 +29,14 @@
 </form>
 </dialog>
 <dialog id="importBox" aria-labelledby="importTitle">
+<div class="importHeading">
 <strong id="importTitle">Импорт компаний</strong>
+<div id="pager" hidden>
+<button id="prevCard" aria-label="Предыдущая карточка">‹</button>
+<span id="position" aria-live="polite"></span>
+<button id="nextCard" aria-label="Следующая карточка">›</button>
+</div>
+</div>
 <div id="importSource">
 <p>Расскажите, как называются компании и чем они занимаются. Или добавьте таблицу.</p>
 <textarea id="message" aria-label="Сообщение" rows="6"></textarea>
@@ -46,5 +53,5 @@
 </dialog>
 <script src="table.js?v=3"></script>
 <script src="readers.js"></script>
-<script src="import.js?v=3"></script>
+<script src="import.js?v=4"></script>
 </html>
