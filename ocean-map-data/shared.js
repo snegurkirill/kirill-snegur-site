@@ -76,10 +76,10 @@ async function sync(){
         return
       }
       reconcile(remote)
-      if(remote.publishedRev!==publishedRev&&!edits.size){
+      if(remote.publishedRev!==publishedRev&&!removed.size&&!edits.size){
         const current=shared
         const live=await readShowcase(version,model.companies)
-        if(shared===current&&!busy&&!edits.size&&!document.activeElement.closest('td')&&!document.querySelector('dialog[open]')){
+        if(shared===current&&!busy&&!removed.size&&!edits.size&&!document.activeElement.closest('td')&&!document.querySelector('dialog[open]')){
           model.companies=live.companies
           publishedRev=live.publishedRev
           draw()

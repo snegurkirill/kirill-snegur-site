@@ -85,3 +85,9 @@ main{height:100dvh;display:flex;flex-direction:column}
 .grid{height:auto;flex:1}
 nav{flex-wrap:wrap;height:auto;min-height:54px;padding:5px 0}
 .draft input[type=checkbox]{margin:0;vertical-align:middle;accent-color:#2379cd}
+.deleteCompany{font-size:16px;line-height:1;padding:2px 4px;color:#979590;background:transparent;vertical-align:middle}
+.deleteCompany:hover,.deleting .deleteCompany,#deletions{color:#b43221}
+.deleting td{background:#fff2ef}
+.deleting td:not(:first-child){opacity:.6;text-decoration:line-through}
+#deletions{padding-left:20px;overflow-wrap:anywhere}
+#deletions:not([hidden])~footer #submit{background:#b43221}

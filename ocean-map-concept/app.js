@@ -62,6 +62,7 @@
     });
   });
 
+  cats = cats.filter(function (c) { return c.items.length; });
   var links = [];
   (L.links || []).forEach(function (l) {
     var s = byId[l[0]], t = byId[l[1]];
@@ -361,7 +362,7 @@
 
   function start() {
     var m = /^#(geo\/)?(\d+)/.exec(location.hash);
-    var id = m && byId[+m[2]] ? +m[2] : 21;   // по умолчанию — Ассоциация
+    var id = m && byId[+m[2]] ? +m[2] : (byId[21] ? 21 : orgs[0].id);   // по умолчанию — Ассоциация
     var name = m && m[1] ? 'geo' : 'radial';
     if (name === 'geo' && !byId[id].city) name = 'radial';
     setCurrent(id);

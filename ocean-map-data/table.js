@@ -6,7 +6,10 @@ const columns = [
   ['name','Название','Aa',23], ['cat','Категория','◉',19],
   ['full','Полное название','≡',26], ['description','Описание','≡',30], ['site','Сайт','↗',20]
 ]
-let publishedRev, model, version, busy = false
+let publishedRev, model, busy = false
+const version='ocean-map-concept'
+const removed=new Set()
+const activeEdits=()=>[...edits.values()].filter(e=>!removed.has(model.companies[e.index].id))
 const edits = new Map()
 const required = ['name','cat','description']
 let drafts = []
@@ -91,9 +94,8 @@ $('add').onclick=()=>{
   update()
 }
 function update(){
-  $('version').disabled=busy||syncing
   for(const id of ['publish','add','importOpen'])$(id).hidden=!key
-  const count=edits.size+drafts.filter(publishable).length
+  const count=removed.size+activeEdits().length+drafts.filter(publishable).length
   $('importOpen').disabled=$('add').disabled=busy||!model
   $('publish').disabled = busy || !count || Boolean(dirtyShared())
   $('publish').textContent = 'Опубликовать'+(count?' · '+count:'')
@@ -121,7 +123,24 @@ function draw(){
   }
   model.companies.forEach((company,index)=>{
     const row = $('rows').insertRow()
-    row.insertCell().textContent = company.id
+    const number=row.insertCell()
+    number.textContent=company.id
+    if(key){
+      const button=document.createElement('button')
+      button.className='deleteCompany'
+      number.append(button)
+      function mark(deleting){
+        if(deleting)removed.add(company.id)
+        else removed.delete(company.id)
+        row.classList.toggle('deleting',deleting)
+        for(const cell of [...row.cells].slice(1))cell.inert=deleting
+        button.textContent=deleting?'↶':'×'
+        button.title=(deleting?'Отменить удаление':'Удалить компанию')+' «'+company.name+'»'
+        button.setAttribute('aria-label',button.title)
+      }
+      button.onclick=()=>{mark(!removed.has(company.id));update()}
+      mark(false)
+    }
     for(const [key,title] of fields){
       const cell = row.insertCell()
       const category = key==='cat'
@@ -162,12 +181,7 @@ function draw(){
   update()
 }
 async function load(){
-  const selected = $('version').value
-  if((edits.size||dirtyShared())&&!confirm('Отменить несохранённые правки и открыть другую витрину?')){
-    $('version').value=version
-    return
-  }
-  $('version').disabled=true
+  const selected=version
   $('rows').inert=true
   busy=true
   update()
@@ -180,37 +194,35 @@ async function load(){
     const live=await readShowcase(selected,data.companies)
     data.companies=live.companies
     const remote=key?await api(selected):null
-    version=selected
     publishedRev=live.publishedRev
     model=data
     shared=remote?snapshot(remote):null
     chosen.clear()
     drafts=remote?.rows||[]
     if(!shared)try{drafts=JSON.parse(localStorage.getItem(draftKey())||'[]')}catch{}
+    removed.clear()
     edits.clear()
     $('search').value=''
     draw()
     if(shared)$('status').textContent='Синхронизировано'
     else persist()
   }catch{
-    if(version)$('version').value=version
     $('status').textContent=key?'Проверьте ссылку и обновите страницу':'Не удалось загрузить витрину. Обновите страницу.'
   }finally{
     busy=false
     $('rows').inert=false
-    $('version').disabled=false
     update()
   }
 }
 $('search').oninput=search
-$('version').onchange=load
 $('publish').onclick=()=>{
   for(const d of drafts.filter(publishable)){
-    if(model.companies.some(c=>c.name.trim().toLowerCase()===d.name.trim().toLowerCase()))return alert('Компания уже опубликована — '+d.name)
+    if(model.companies.some(c=>!removed.has(c.id)&&c.name.trim().toLowerCase()===d.name.trim().toLowerCase()))return alert('Компания уже опубликована — '+d.name)
     if(!model.categories.some(c=>c.id===d.cat))return alert('Выберите категорию')
     if(d.site&&(!/^https?:\/\//i.test(d.site)||!URL.canParse(d.site)))return alert('Проверьте адрес сайта компании «'+d.name+'»')
   }
-  for(const [cell,{key,value}] of edits){
+  for(const [cell,{index,key,value}] of edits){
+    if(removed.has(model.companies[index].id))continue
     if((required.includes(key)&&!value)||(key==='site'&&value&&(!/^https?:\/\//i.test(value)||!URL.canParse(value)))){
       $('search').value=''
       search()
@@ -219,7 +231,14 @@ $('publish').onclick=()=>{
       return
     }
   }
-  $('summary').textContent=$('version').selectedOptions[0].text+' · Новых компаний — '+drafts.filter(publishable).length+' · Правок — '+edits.size+' · Останется в черновиках — '+drafts.filter(d=>!publishable(d)).length
+  $('deletions').hidden=!removed.size
+  $('deletions').replaceChildren(...model.companies.filter(c=>removed.has(c.id)).map(c=>{
+    const li=document.createElement('li')
+    li.textContent='Удалить «'+c.name+'»'
+    return li
+  }))
+  $('submit').textContent=removed.size?'Удалить и опубликовать':'Опубликовать'
+  $('summary').textContent='Тестовая витрина'+' · Новых компаний — '+drafts.filter(publishable).length+' · Правок — '+activeEdits().length+' · Останется в черновиках — '+drafts.filter(d=>!publishable(d)).length
   $('error').textContent=''
   dialog.showModal()
   $('cancel').focus()
@@ -238,7 +257,8 @@ dialog.querySelector('form').onsubmit=async e=>{
     const result=await api(version+'/publish',{
       rev:shared.rev,publishedRev,
       selected:drafts.filter(publishable).map(d=>d.uid),
-      edits:[...edits.values()].map(({index,key,value})=>({id:model.companies[index].id,key,value}))
+      removed:[...removed],
+      edits:activeEdits().map(({index,key,value})=>({id:model.companies[index].id,key,value}))
     })
     const previous=new Map(model.companies.map(c=>[c.id,c]))
     model.companies=result.companies.map(c=>({...previous.get(c.id),...c}))
@@ -246,6 +266,7 @@ dialog.querySelector('form').onsubmit=async e=>{
     shared=snapshot(result)
     drafts=result.rows
     chosen.clear()
+    removed.clear()
     edits.clear()
     draw()
     dialog.close()
@@ -261,9 +282,9 @@ dialog.querySelector('form').onsubmit=async e=>{
   }finally{
     busy=false
     $('submit').disabled=$('cancel').disabled=false
-    $('submit').textContent='Опубликовать'
+    $('submit').textContent=removed.size?'Удалить и опубликовать':'Опубликовать'
     update()
   }
 }
-window.onbeforeunload=e=>{if(edits.size||dirtyShared()){e.preventDefault();e.returnValue=true}}
+window.onbeforeunload=e=>{if(removed.size||edits.size||dirtyShared()){e.preventDefault();e.returnValue=true}}
 window.addEventListener("DOMContentLoaded",load)
