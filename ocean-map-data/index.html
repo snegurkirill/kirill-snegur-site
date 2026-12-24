@@ -5,7 +5,7 @@
 <meta name="robots" content="noindex,nofollow">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data:; frame-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; connect-src 'self' https://api.github.com; base-uri 'none'; form-action 'none'">
 <title>Организации · Экономика океана</title>
-<link rel="stylesheet" href="table.css?v=4">
+<link rel="stylesheet" href="table.css?v=5">
 <main>
 <nav>
 <select id="version" aria-label="Версия витрины"><option value="ocean-map-concept">Тестовая витрина</option><option value="ocean-map">Основная витрина</option></select>
@@ -30,16 +30,21 @@
 </dialog>
 <dialog id="importBox" aria-labelledby="importTitle">
 <strong id="importTitle">Импорт компаний</strong>
-<p>Вставьте сообщение как есть. Для публикации нужны <b>название</b>, <b>категория</b> и <b>описание</b>. Сайт необязателен.</p>
-<textarea id="message" aria-label="Сообщение" rows="3" placeholder="Например, стартап «Морской проект» разрабатывает датчики для подводных исследований. Наш сайт example.org"></textarea>
-<small>Категорию подскажем по тексту. Если компаний несколько, оставьте между ними пустую строку.</small>
-<label>Или загрузите таблицу<input id="upload" type="file" accept=".xlsx,.csv,.tsv,.txt"></label>
-<small>Excel (первый лист), CSV, TSV или TXT. Без заголовков используйте порядок «Название | Категория | Описание | Сайт | Полное название».</small>
+<div id="importSource">
+<p>Расскажите, как называются компании и чем они занимаются. Или добавьте таблицу.</p>
+<textarea id="message" aria-label="Сообщение" rows="6"></textarea>
+<input id="upload" type="file" aria-label="Добавить таблицу" accept=".xlsx,.csv,.tsv,.txt">
+</div>
 <p role="status" id="report"></p>
-<div id="preview"></div>
-<footer><button id="dismiss">Отмена</button><button id="accept" disabled>Добавить в таблицу</button></footer>
+<div id="preview" hidden></div>
+<footer>
+<button id="dismiss">Отмена</button>
+<button id="back" hidden>Назад</button>
+<button id="next" disabled>Показать превью</button>
+<button id="accept" hidden disabled>Подтвердить</button>
+</footer>
 </dialog>
 <script src="table.js?v=3"></script>
 <script src="readers.js"></script>
-<script src="import.js?v=2"></script>
+<script src="import.js?v=3"></script>
 </html>

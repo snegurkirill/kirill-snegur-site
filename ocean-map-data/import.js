@@ -144,60 +144,92 @@
     if(parsed.errors.length)throw Error('Проверьте кавычки и разделители в таблице.')
     return rowsOf(parsed.data)
   }
-  let pending=[], revision=0
+  let pending=[], revision=0, skipped=0
+  const source=$('importSource'), preview=$('preview'), next=$('next'), accept=$('accept')
+  const existing=()=>new Set([...model.companies,...drafts].map(d=>norm(d.name)).filter(Boolean))
+  function stage(review){
+    source.hidden=next.hidden=review
+    preview.hidden=accept.hidden=$('back').hidden=!review
+    $('importTitle').textContent=review?'Предпросмотр карточек':'Импорт компаний'
+    box.scrollTop=0
+  }
   function reset(){
     pending=[]
-    $('preview').replaceChildren()
-    $('accept').disabled=true
+    skipped=0
+    preview.replaceChildren()
+    accept.disabled=true
     $('report').textContent=''
   }
+  function validate(){
+    const seen=existing()
+    let conflict=false
+    pending.forEach((item,i)=>{
+      const card=preview.children[i]
+      const missing=columns.filter(([key])=>required.includes(key)&&!item[key]).map(([,title])=>title.toLowerCase())
+      const name=norm(item.name)
+      const duplicate=name&&seen.has(name)
+      if(name)seen.add(name)
+      if(duplicate)conflict=true
+      card.querySelector('small').textContent=duplicate?'Название повторяется':missing.length?'Не заполнено — '+missing.join(', '):''
+    })
+    accept.disabled=conflict||!pending.length
+    $('report').textContent='К добавлению — '+pending.length+(skipped?' · Пропущено дублей — '+skipped:'')
+  }
   function show(items){
-    const seen=new Set([...model.companies,...drafts].map(d=>norm(d.name)).filter(Boolean))
-    let duplicate=0
-    const entries=[]
+    const seen=existing()
     for(const d of items){
       if(!Object.values(d).some(Boolean))continue
       const id=norm(d.name)
-      if(id&&seen.has(id)){duplicate++;continue}
+      if(id&&seen.has(id)){skipped++;continue}
       if(id)seen.add(id)
       const cat=category(d.cat)
-      const label=cat?.name||('Выберите категорию '+d.cat)
       if(!cat&&d.cat)d.sourceCategory=d.cat
       d.cat=cat?.id||''
       if(/^[\wа-яё.-]+\.[a-zа-яё]{2,}(?:\/\S*)?$/i.test(d.site))d.site='https://'+d.site
-      const row=document.createElement('div')
-      if(items.length===1&&message.value){
-        row.className='review'
-        for(const [field,title] of columns){
-          if(field==='full'&&!d.full)continue
-          const caption=document.createElement('label')
-          caption.textContent=title
-          const control=document.createElement(field==='cat'?'select':field==='description'?'textarea':'input')
-          if(field==='cat'){
-            control.add(new Option(d.sourceCategory||'Выберите категорию',''))
-            for(const c of model.categories)control.add(new Option(c.name,c.id))
-          }
-          control.value=d[field]
-          control.placeholder=field==='site'?'Необязательно':'Уточните'
-          control.oninput=()=>{
-            d[field]=control.value.trim()
-            const exists=d.name&&[...model.companies,...drafts].some(c=>norm(c.name)===norm(d.name))
-            $('accept').disabled=Boolean(exists)||!Object.values(d).some(Boolean)
-            $('report').textContent=exists?'Такое название уже есть в таблице':ready(d)?'Проверьте поля перед добавлением':'Недостающие поля можно заполнить в таблице'
-          }
-          caption.append(control)
-          row.append(caption)
-        }
-      }else row.textContent=[d.name||'Нет названия',label,d.description||'Нет описания',d.site,d.full].filter(Boolean).join(' · ')
-      entries.push(row)
       pending.push(d)
+      const card=document.createElement('article')
+      card.className='review'
+      const remove=document.createElement('button')
+      remove.textContent='×'
+      remove.setAttribute('aria-label','Убрать карточку')
+      remove.onclick=()=>{
+        pending.splice(pending.indexOf(d),1)
+        card.remove()
+        validate()
+      }
+      card.append(remove)
+      for(const [field,title] of columns){
+        const caption=document.createElement('label')
+        caption.textContent=title
+        const control=document.createElement(field==='cat'?'select':field==='description'?'textarea':'input')
+        if(field==='cat'){
+          control.add(new Option(d.sourceCategory?'Уточните — '+d.sourceCategory:'Выберите категорию',''))
+          for(const c of model.categories)control.add(new Option(c.name,c.id))
+        }
+        control.value=d[field]
+        control.oninput=()=>{
+          d[field]=control.value.trim()
+          validate()
+        }
+        caption.append(control)
+        card.append(caption)
+      }
+      card.append(document.createElement('small'))
+      preview.append(card)
     }
-    $('preview').replaceChildren(...entries)
-    $('report').textContent='К добавлению — '+pending.length+' · Неполных — '+pending.filter(d=>!ready(d)).length+' · Пропущено дублей — '+duplicate
-    if(items.length===1&&message.value&&pending.length)$('report').textContent=ready(pending[0])?'Проверьте распознанные поля':'Недостающие поля можно заполнить в таблице'
-    $('accept').disabled=!pending.length
+    if(!pending.length){
+      $('report').textContent=skipped?'Все компании уже есть в таблице':'Не удалось найти компании'
+      return
+    }
+    stage(true)
+    preview.scrollTop=0
+    validate()
+    preview.querySelector('input').focus({preventScroll:true})
   }
   async function read(file){
+    if(preview.children.length){stage(true);validate();return}
+    next.disabled=message.disabled=upload.disabled=true
+    next.textContent='Обработка…'
     const ticket=++revision
     reset()
     try{
@@ -213,7 +245,7 @@
           try{text=new TextDecoder('utf-8',{fatal:true}).decode(bytes)}
           catch{text=new TextDecoder('windows-1251').decode(bytes)}
         }
-        if(!text.trim())return
+        if(!text.trim())throw Error('Файл пуст')
         items=parseText(text,ext)
       }
       if(ticket!==revision)return
@@ -221,16 +253,36 @@
       show(items)
     }catch(error){
       if(ticket===revision)$('report').textContent=extMessage(file,error)
+    }finally{
+      if(ticket===revision)unlock()
     }
+  }
+  function unlock(){
+    message.disabled=upload.disabled=false
+    next.textContent='Показать превью'
+    next.disabled=!message.value.trim()&&!upload.files.length
   }
   function extMessage(file,error){
     return file&&/\.xlsx$/i.test(file.name)&&!/[а-я]/i.test(error.message)?'Не удалось прочитать Excel. Проверьте первый лист или сохраните таблицу как CSV.':error.message
   }
   $('importOpen').onclick=()=>{box.showModal();message.focus()}
   $('dismiss').onclick=()=>box.close()
-  box.onclose=()=>{revision++;reset();upload.value=message.value=''}
-  message.oninput=()=>{upload.value='';read()}
-  upload.onchange=()=>{if(upload.files.length){message.value='';read(upload.files[0])}}
+  box.onclose=()=>{
+    revision++
+    reset()
+    upload.value=message.value=''
+    stage(false)
+    unlock()
+  }
+  message.oninput=()=>{upload.value='';reset();unlock()}
+  upload.onchange=()=>{if(upload.files.length)message.value='';reset();unlock()}
+  next.onclick=()=>read(upload.files[0])
+  $('back').onclick=()=>{
+    stage(false)
+    $('report').textContent=''
+    if(!pending.length)reset()
+    message.focus()
+  }
   $('accept').onclick=()=>{
     for(const item of pending.slice().reverse()){drafts.push(item);addDraft(item)}
     $('search').value=''

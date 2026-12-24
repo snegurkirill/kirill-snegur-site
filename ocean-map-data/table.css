@@ -49,13 +49,18 @@ main{height:100dvh;display:flex;flex-direction:column}
 #importOpen{font-size:13px;color:#575651}
 #importBox{width:min(580px,95vw)}
 #message{font:inherit;width:100%;border:1px solid #ddd;border-radius:6px;padding:10px;resize:vertical;margin-bottom:12px}
-#preview{max-height:24vh;overflow:auto;overflow-wrap:anywhere;margin-bottom:12px}
-#preview div{border-top:1px solid #eee;padding:6px 0}
-#accept{background:#2379cd;color:white}
-#accept:disabled{opacity:.45}
-#importBox>small+label{display:block;margin-top:12px}
-#preview:has(.review){max-height:none}
+#preview{max-height:55dvh;overflow:auto;overscroll-behavior:contain}
+#importBox footer{margin-top:14px;gap:6px}
+#importBox #dismiss{margin-right:auto}
+#report{font-size:13px;color:#777570}
+#report:empty{display:none}
+#accept,#next{background:#2379cd;color:white;padding:7px 12px}
+#importBox button:disabled{opacity:.45}
+.review{border:1px solid #e8e8e6;border-radius:9px;padding:12px;margin-bottom:10px;position:relative}
+.review button{position:absolute;right:6px;top:10px;font-size:18px;color:#777}
 .review label{display:grid;grid-template-columns:26% minmax(0,1fr);align-items:center;color:#777570;font-size:13px;margin:4px 0}
 .review :is(input,textarea,select){border:1px solid #e8e8e6;border-radius:4px;min-width:0;width:100%;margin:0;padding:6px;color:#37352f;font:14px/1.4 system-ui}
+.review label:first-of-type input{width:calc(100% - 32px);font-weight:600}
 .review textarea{resize:vertical}
-#importBox footer{position:sticky;bottom:0;background:white;padding:6px 0}
+.review small{color:#995811}
+@media(max-width:480px){#importBox{padding:14px}.review label{grid-template-columns:1fr;gap:3px}#importBox footer{font-size:13px}}
