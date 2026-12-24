@@ -47,7 +47,7 @@
 
   var orgs = [], byId = {};
   cats.forEach(function (cat) {
-    D.companies.filter(function (c) { return c.cat === cat.id; }).forEach(function (c, i) {
+    D.companies.filter(function (c) { return c.cat === cat.id && c.name && c.name.trim() && c.description && c.description.trim(); }).forEach(function (c, i) {
       var cityId = G.orgs[c.id] || null;
       var o = {
         id: c.id, c: c, cat: cat, i: i, k: orgs.length,

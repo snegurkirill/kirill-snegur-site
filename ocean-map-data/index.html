@@ -5,13 +5,14 @@
 <meta name="robots" content="noindex,nofollow">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data:; frame-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; connect-src 'self' https://api.github.com; base-uri 'none'; form-action 'none'">
 <title>Организации · Экономика океана</title>
-<link rel="stylesheet" href="table.css">
+<link rel="stylesheet" href="table.css?v=2">
 <main>
 <nav>
-<select id="version" aria-label="Версия карты"><option value="ocean-map">Основная карта</option><option value="ocean-map-concept">Тестовая карта</option></select>
+<select id="version" aria-label="Версия витрины"><option value="ocean-map-concept">Тестовая витрина</option><option value="ocean-map">Основная витрина</option></select>
 <small id="count"></small>
 <span id="status" role="status"></span>
 <input id="search" type="search" placeholder="Поиск" aria-label="Поиск">
+<button id="add" disabled>＋ Добавить компанию</button>
 <button id="publish" disabled>Опубликовать</button>
 </nav>
 <div class="grid"><table aria-label="Организации"><thead><tr id="head"></tr></thead><tbody id="rows"></tbody></table></div>
@@ -26,5 +27,5 @@
 <footer><button type="button" id="cancel">Отмена</button><button id="submit">Опубликовать</button></footer>
 </form>
 </dialog>
-<script src="table.js"></script>
+<script src="table.js?v=2"></script>
 </html>

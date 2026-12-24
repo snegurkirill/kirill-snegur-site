@@ -8,14 +8,82 @@ const columns = [
 ]
 let source, model, version, busy = false
 const edits = new Map()
+const required = ['name','cat','description']
+let drafts = []
+const draftKey = ()=>'ocean-drafts:'+version
+const ready = row=>required.every(key=>row[key]?.trim())
+function persist(){
+  try{
+    localStorage.setItem(draftKey(),JSON.stringify(drafts))
+    $('status').textContent=drafts.some(d=>!ready(d))?'Неполные строки останутся в этом браузере':''
+  }catch{
+    $('status').textContent='Черновики не сохраняются в браузере'
+  }
+}
+function addDraft(draft){
+  const row=$('rows').insertRow(0)
+  row.className='draft'
+  const remove=document.createElement('button')
+  remove.textContent='×'
+  remove.title='Удалить черновик'
+  remove.onclick=()=>{
+    if(Object.values(draft).some(Boolean)&&!confirm('Удалить черновик компании?'))return
+    drafts=drafts.filter(d=>d!==draft)
+    row.remove()
+    persist()
+    search()
+    update()
+  }
+  row.insertCell().append(remove)
+  for(const [key,title] of columns){
+    const select=key==='cat'
+    const field=document.createElement(select?'select':'div')
+    field.setAttribute('aria-label',title+' новой компании')
+    if(select){
+      field.required=true
+      field.add(new Option('Выберите категорию',''))
+      for(const c of model.categories)field.add(new Option(c.name,c.id))
+      field.value=draft.cat
+      field.style.backgroundColor=colors[field.selectedIndex-1]||'#eee'
+    }else{
+      field.contentEditable='plaintext-only'
+      field.dataset.placeholder=required.includes(key)?title:''
+      field.textContent=draft[key]
+      field.onkeydown=e=>{
+        if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing){e.preventDefault();field.blur()}
+      }
+    }
+    field.oninput=()=>{
+      draft[key]=select?field.value:field.innerText.trim()
+      if(select)field.style.backgroundColor=colors[field.selectedIndex-1]||'#eee'
+      persist()
+      update()
+    }
+    row.insertCell().append(field)
+  }
+  return row
+}
+$('add').onclick=()=>{
+  const draft={name:'',cat:'',description:'',full:'',site:''}
+  drafts.push(draft)
+  const row=addDraft(draft)
+  $('search').value=''
+  search()
+  document.querySelector('.grid').scrollTo(0,0)
+  row.cells[1].firstChild.focus()
+  persist()
+  update()
+}
 const endpoint = () => 'https://api.github.com/repos/snegurkirill/kirill-snegur-site/contents/'+version+'/data.js'
 const decode = content => new TextDecoder().decode(Uint8Array.from(atob(content), c=>c.charCodeAt(0)))
 const encode = text => btoa(Array.from(new TextEncoder().encode(text), n=>String.fromCharCode(n)).join(''))
 const format = data => JSON.stringify(data,null,1)
 
 function update(){
-  $('publish').disabled = busy || !edits.size
-  $('publish').textContent = 'Опубликовать'+(edits.size?' · '+edits.size:'')
+  const count=edits.size+drafts.filter(ready).length
+  $('add').disabled=busy||!model
+  $('publish').disabled = busy || !count
+  $('publish').textContent = 'Опубликовать'+(count?' · '+count:'')
 }
 function search(){
   const q = $('search').value.toLowerCase().trim()
@@ -28,12 +96,12 @@ function search(){
   $('count').textContent = n
 }
 function draw(){
-  const fields = columns.filter(([key])=>model.companies.some(c=>key in c))
+  const fields = columns
   $('head').replaceChildren()
   $('rows').replaceChildren()
   for(const [key,title,icon,width] of [['id','№',''],...fields]){
     const th = document.createElement('th')
-    th.textContent = title
+    th.textContent = title+(required.includes(key)?' *':'')
     th.dataset.icon = icon
     if(width){ const ratio=width / fields.reduce((sum,f)=>sum+f[3],0); th.style.width='calc('+ratio*100+'% - '+ratio*48+'px)' }
     $('head').append(th)
@@ -71,12 +139,13 @@ function draw(){
       }
     }
   })
+  drafts.forEach(addDraft)
   search()
   update()
 }
 async function load(){
   const selected = $('version').value
-  if(edits.size&&!confirm('Отменить правки и открыть другую карту?')){
+  if(edits.size&&!confirm('Отменить правки и открыть другую витрину?')){
     $('version').value=version
     return
   }
@@ -94,13 +163,15 @@ async function load(){
     version=selected
     source=text
     model=data
+    drafts=[]
+    try{drafts=JSON.parse(localStorage.getItem(draftKey())||'[]')}catch{}
     edits.clear()
     $('search').value=''
     draw()
-    $('status').textContent=''
+    persist()
   }catch{
     if(version)$('version').value=version
-    $('status').textContent='Не удалось загрузить карту. Обновите страницу.'
+    $('status').textContent='Не удалось загрузить витрину. Обновите страницу.'
   }finally{
     busy=false
     $('rows').inert=false
@@ -111,16 +182,20 @@ async function load(){
 $('search').oninput=search
 $('version').onchange=load
 $('publish').onclick=()=>{
+  for(const d of drafts.filter(ready)){
+    if(!model.categories.some(c=>c.id===d.cat))return alert('Выберите категорию')
+    if(d.site&&(!/^https?:\/\//i.test(d.site)||!URL.canParse(d.site)))return alert('Проверьте адрес сайта компании «'+d.name+'»')
+  }
   for(const [cell,{key,value}] of edits){
-    if((key==='name'&&!value)||(key==='site'&&value&&(!/^https?:\/\//i.test(value)||!URL.canParse(value)))){
+    if((required.includes(key)&&!value)||(key==='site'&&value&&(!/^https?:\/\//i.test(value)||!URL.canParse(value)))){
       $('search').value=''
       search()
       cell.firstChild.focus()
-      $('status').textContent=key==='name'?'Укажите название':'Укажите адрес с https:// или очистите ячейку'
+      $('status').textContent=key==='site'?'Укажите адрес с https:// или очистите ячейку':'Заполните обязательное поле'
       return
     }
   }
-  $('summary').textContent=$('version').selectedOptions[0].text+' · Изменено ячеек — '+edits.size
+  $('summary').textContent=$('version').selectedOptions[0].text+' · Новых компаний — '+drafts.filter(ready).length+' · Правок — '+edits.size+' · Останется в черновиках — '+drafts.filter(d=>!ready(d)).length
   $('error').textContent=''
   dialog.showModal()
   $('token').focus()
@@ -149,12 +224,18 @@ dialog.querySelector('form').onsubmit=async e=>{
     if(decode(current.content)!==source)throw Error(conflict)
     const next=structuredClone(model)
     for(const {index,key,value} of edits.values())next.companies[index][key]=value
+    let id=Math.max(...next.companies.map(c=>c.id))
+    for(const {name,cat,full,description,site} of drafts.filter(ready)){
+      next.companies.push({id:++id,cat,name,full,description,site,logo:''})
+    }
     const text=source.replace(format(model),()=>format(next))
     await api({method:'PUT',body:JSON.stringify({
       message:'Обновить карточки организаций в '+version,branch:'main',sha:current.sha,content:encode(text)
     })})
     source=text
     model=next
+    drafts=drafts.filter(d=>!ready(d))
+    persist()
     edits.clear()
     draw()
     dialog.close()

@@ -46,7 +46,7 @@
 
   var orgs = [], byId = {};
   cats.forEach(function (cat) {
-    D.companies.filter(function (c) { return c.cat === cat.id; }).forEach(function (c, i) {
+    D.companies.filter(function (c) { return c.cat === cat.id && c.name && c.name.trim() && ((c.description === undefined && c.box) || (c.description && c.description.trim())); }).forEach(function (c, i) {
       var cityId = G.orgs[c.id] || null;
       var o = {
         id: c.id, c: c, cat: cat, i: i, k: orgs.length,
@@ -155,7 +155,7 @@
     setLogo($('#card-logo'), o);
     $('#card-cat').textContent = o.cat.name;
     $('#card-name').textContent = o.c.name;
-    $('#card-text').textContent = o.c.full && o.c.full !== o.c.name ? o.c.full : '';
+    $('#card-text').textContent = o.c.description || (o.c.full && o.c.full !== o.c.name ? o.c.full : '');
     $('#card-place').textContent = place(o);
     updateChip();
     if ($('#sheet-profile').classList.contains('is-on')) profile(o);
@@ -266,7 +266,7 @@
     $('#p-cat').textContent = o.cat.name;
     setLogo($('#p-logo'), o);
     $('#p-name').textContent = o.c.name;
-    $('#p-full').textContent = o.c.full && o.c.full !== o.c.name ? o.c.full : '';
+    $('#p-full').textContent = o.c.description || (o.c.full && o.c.full !== o.c.name ? o.c.full : '');
     $('#p-place').textContent = o.city ? o.city.name + (o.check ? ' — ' + o.check.charAt(0).toLowerCase() + o.check.slice(1) : '') : 'Город не указан';
     var site = $('#p-site');
     if (o.c.site) { site.href = o.c.site; site.hidden = false; } else site.hidden = true;
