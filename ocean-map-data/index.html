@@ -5,17 +5,25 @@
 <meta name="robots" content="noindex,nofollow">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data:; frame-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; connect-src 'self' https://api.github.com; base-uri 'none'; form-action 'none'">
 <title>Организации · Экономика океана</title>
-<link rel="stylesheet" href="table.css?v=6">
+<link rel="stylesheet" href="table.css?v=7">
 <main>
 <nav>
 <select id="version" aria-label="Версия витрины"><option value="ocean-map-concept">Тестовая витрина</option><option value="ocean-map">Основная витрина</option></select>
 <small id="count"></small>
 <span id="status" role="status"></span>
 <input id="search" type="search" placeholder="Поиск" aria-label="Поиск">
+<button id="team" disabled>Общие черновики</button>
 <button id="importOpen" disabled>Импорт</button>
 <button id="add" disabled>＋ Добавить компанию</button>
 <button id="publish" disabled>Опубликовать</button>
 </nav>
+<div id="teamTools" hidden>
+<button id="saveTeam">Сохранить общие</button>
+<button id="reloadTeam">Обновить</button>
+<button id="copyTeam">Из личных</button>
+<button id="exportTeam">Скачать копию</button>
+<small>Для публикации отметьте готовые строки и сохраните изменения.</small>
+</div>
 <div class="grid"><table aria-label="Организации"><thead><tr id="head"></tr></thead><tbody id="rows"></tbody></table></div>
 </main>
 <dialog>
@@ -51,7 +59,18 @@
 <button id="accept" hidden disabled>Подтвердить</button>
 </footer>
 </dialog>
-<script src="table.js?v=3"></script>
+<dialog id="access">
+<form>
+<strong>Общие черновики</strong>
+<p>Для каждой витрины свой список в закрытом репозитории ocean. Участники увидят изменения после сохранения и обновления списка.</p>
+<label>Токен GitHub<input type="password" id="teamToken" autocomplete="off" required></label>
+<small><a target="_blank" rel="noopener noreferrer" href="https://github.com/settings/personal-access-tokens/new">Создать токен</a> для ocean с правом Contents → Read and write. Токен хранится в памяти вкладки до выхода или перезагрузки.</small>
+<p role="alert" id="accessError"></p>
+<footer><button type="button" id="closeAccess">Отмена</button><button>Открыть</button></footer>
+</form>
+</dialog>
+<script src="table.js?v=4"></script>
+<script src="shared.js"></script>
 <script src="readers.js"></script>
 <script src="import.js?v=4"></script>
 </html>

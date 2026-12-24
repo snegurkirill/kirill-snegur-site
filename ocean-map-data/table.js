@@ -13,6 +13,10 @@ let drafts = []
 const draftKey = ()=>'ocean-drafts:'+version
 const ready = row=>required.every(key=>row[key]?.trim())
 function persist(){
+  if(shared){
+    $('status').textContent=dirtyShared()?'Есть несохранённые черновики':''
+    return
+  }
   try{
     localStorage.setItem(draftKey(),JSON.stringify(drafts))
     $('status').textContent=drafts.some(d=>!ready(d))?'Неполные строки останутся в этом браузере':''
@@ -34,7 +38,16 @@ function addDraft(draft){
     search()
     update()
   }
-  row.insertCell().append(remove)
+  const tools=row.insertCell()
+  const pick=document.createElement('input')
+  if(shared){
+    pick.type='checkbox'
+    pick.title='Включить в публикацию'
+    pick.disabled=!ready(draft)
+    pick.onchange=()=>{if(pick.checked)chosen.add(draft);else chosen.delete(draft);update()}
+    tools.append(pick)
+  }
+  tools.append(remove)
   for(const [key,title] of columns){
     const select=key==='cat'
     const field=document.createElement(select?'select':'div')
@@ -55,6 +68,8 @@ function addDraft(draft){
     }
     field.oninput=()=>{
       draft[key]=select?field.value:field.innerText.trim()
+      if(shared&&!ready(draft)){chosen.delete(draft);pick.checked=false}
+      pick.disabled=!ready(draft)
       if(select)field.style.backgroundColor=colors[field.selectedIndex-1]||'#eee'
       persist()
       update()
@@ -80,9 +95,10 @@ const encode = text => btoa(Array.from(new TextEncoder().encode(text), n=>String
 const format = data => JSON.stringify(data,null,1)
 
 function update(){
-  const count=edits.size+drafts.filter(ready).length
+  sharedControls()
+  const count=edits.size+drafts.filter(publishable).length
   $('importOpen').disabled=$('add').disabled=busy||!model
-  $('publish').disabled = busy || !count
+  $('publish').disabled = busy || !count || Boolean(dirtyShared())
   $('publish').textContent = 'Опубликовать'+(count?' · '+count:'')
 }
 function search(){
@@ -145,7 +161,7 @@ function draw(){
 }
 async function load(){
   const selected = $('version').value
-  if(edits.size&&!confirm('Отменить правки и открыть другую витрину?')){
+  if((edits.size||dirtyShared())&&!confirm('Отменить несохранённые правки и открыть другую витрину?')){
     $('version').value=version
     return
   }
@@ -163,6 +179,8 @@ async function load(){
     version=selected
     source=text
     model=data
+    shared=null
+    chosen.clear()
     drafts=[]
     try{drafts=JSON.parse(localStorage.getItem(draftKey())||'[]')}catch{}
     edits.clear()
@@ -182,7 +200,8 @@ async function load(){
 $('search').oninput=search
 $('version').onchange=load
 $('publish').onclick=()=>{
-  for(const d of drafts.filter(ready)){
+  for(const d of drafts.filter(publishable)){
+    if(model.companies.some(c=>c.name.trim().toLowerCase()===d.name.trim().toLowerCase()))return alert('Компания уже опубликована — '+d.name)
     if(!model.categories.some(c=>c.id===d.cat))return alert('Выберите категорию')
     if(d.site&&(!/^https?:\/\//i.test(d.site)||!URL.canParse(d.site)))return alert('Проверьте адрес сайта компании «'+d.name+'»')
   }
@@ -195,7 +214,7 @@ $('publish').onclick=()=>{
       return
     }
   }
-  $('summary').textContent=$('version').selectedOptions[0].text+' · Новых компаний — '+drafts.filter(ready).length+' · Правок — '+edits.size+' · Останется в черновиках — '+drafts.filter(d=>!ready(d)).length
+  $('summary').textContent=$('version').selectedOptions[0].text+' · Новых компаний — '+drafts.filter(publishable).length+' · Правок — '+edits.size+' · Останется в черновиках — '+drafts.filter(d=>!publishable(d)).length
   $('error').textContent=''
   dialog.showModal()
   $('token').focus()
@@ -220,12 +239,14 @@ dialog.querySelector('form').onsubmit=async e=>{
       if(!response.ok)throw Error('GitHub ('+response.status+'). Проверьте токен и право записи.')
       return response.json()
     }
+    const publishingShared=shared&&drafts.some(publishable)
+    if(publishingShared&&(await fetchDrafts(shared.token)).sha!==shared.sha)throw Error('Общие черновики изменились. Обновите список и проверьте выбор.')
     const current=await api({})
     if(decode(current.content)!==source)throw Error(conflict)
     const next=structuredClone(model)
     for(const {index,key,value} of edits.values())next.companies[index][key]=value
     let id=Math.max(...next.companies.map(c=>c.id))
-    for(const {name,cat,full,description,site} of drafts.filter(ready)){
+    for(const {name,cat,full,description,site} of drafts.filter(publishable)){
       next.companies.push({id:++id,cat,name,full,description,site,logo:''})
     }
     const text=source.replace(format(model),()=>format(next))
@@ -234,11 +255,17 @@ dialog.querySelector('form').onsubmit=async e=>{
     })})
     source=text
     model=next
-    drafts=drafts.filter(d=>!ready(d))
+    drafts=drafts.filter(d=>!publishable(d))
+    chosen.clear()
+    let warning=''
+    if(publishingShared){
+      try{await saveTeam()}catch(error){warning='Карточки отправлены на сайт, но остались в общих черновиках. '+error.message}
+    }
     persist()
     edits.clear()
     draw()
     dialog.close()
+    if(warning)alert(warning)
     $('status').textContent='Записано в GitHub. Дождитесь сборки сайта.'
   }catch(err){
     $('error').textContent=err.message
@@ -249,5 +276,5 @@ dialog.querySelector('form').onsubmit=async e=>{
     update()
   }
 }
-window.onbeforeunload=e=>{if(edits.size){e.preventDefault();e.returnValue=true}}
-load()
+window.onbeforeunload=e=>{if(edits.size||dirtyShared()){e.preventDefault();e.returnValue=true}}
+window.addEventListener("DOMContentLoaded",load)

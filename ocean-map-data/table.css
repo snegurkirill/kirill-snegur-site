@@ -81,3 +81,11 @@ main{height:100dvh;display:flex;flex-direction:column}
 #report{margin:6px 0}
 .importHeading{font-size:13px}
 }
+main{height:100dvh;display:flex;flex-direction:column}
+.grid{height:auto;flex:1}
+nav{flex-wrap:wrap;height:auto;min-height:54px;padding:5px 0}
+#team,#teamTools button{font-size:13px}
+#teamTools:not([hidden]){display:flex;align-items:center;gap:6px;flex-wrap:wrap;padding:6px 0;border-top:1px solid #eee}
+#saveTeam,.draft input{accent-color:#2379cd;color:#2379cd}
+#saveTeam:disabled{color:#999}
+.draft input[type=checkbox]{margin:0;vertical-align:middle}
