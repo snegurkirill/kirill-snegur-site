@@ -313,7 +313,5 @@
     window.addEventListener('resize', function () { clearTimeout(t); t = setTimeout(layout, 60); });
   }
 
-  // Скрипты подключены в конце body, поэтому к DOMContentLoaded оба вида уже
-  // зарегистрированы. Без инлайн-скрипта: CSP сайта пускает только файлы.
-  document.addEventListener('DOMContentLoaded', start);
+  // start.js запускает приложение после загрузки данных и регистрации видов.
 })();

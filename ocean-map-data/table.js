@@ -6,7 +6,7 @@ const columns = [
   ['name','Название','Aa',23], ['cat','Категория','◉',19],
   ['full','Полное название','≡',26], ['description','Описание','≡',30], ['site','Сайт','↗',20]
 ]
-let source, model, version, busy = false
+let publishedRev, model, version, busy = false
 const edits = new Map()
 const required = ['name','cat','description']
 let drafts = []
@@ -90,13 +90,9 @@ $('add').onclick=()=>{
   persist()
   update()
 }
-const endpoint = () => 'https://api.github.com/repos/snegurkirill/kirill-snegur-site/contents/'+version+'/data.js'
-const decode = content => new TextDecoder().decode(Uint8Array.from(atob(content), c=>c.charCodeAt(0)))
-const encode = text => btoa(Array.from(new TextEncoder().encode(text), n=>String.fromCharCode(n)).join(''))
-const format = data => JSON.stringify(data,null,1)
-
 function update(){
   $('version').disabled=busy||syncing
+  for(const id of ['publish','add','importOpen'])$(id).hidden=!key
   const count=edits.size+drafts.filter(publishable).length
   $('importOpen').disabled=$('add').disabled=busy||!model
   $('publish').disabled = busy || !count || Boolean(dirtyShared())
@@ -145,6 +141,11 @@ function draw(){
           if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing){e.preventDefault();input.blur()}
         }
       }
+      if(!key){
+        if(category)input.disabled=true
+        else input.contentEditable='false'
+        continue
+      }
       input.oninput = ()=>{
         if(category)input.style.backgroundColor = colors[input.selectedIndex]
         const value = category?input.value:input.innerText.trim()
@@ -176,10 +177,11 @@ async function load(){
     if(!res.ok)throw Error()
     const text=await res.text()
     const data=JSON.parse(text.split('window.OCEAN_MAP = ')[1].replace(/;\s*$/,''))
-    if(!text.includes(format(data)))throw Error()
+    const live=await readShowcase(selected,data.companies)
+    data.companies=live.companies
     const remote=key?await api(selected):null
     version=selected
-    source=text
+    publishedRev=live.publishedRev
     model=data
     shared=remote?snapshot(remote):null
     chosen.clear()
@@ -220,58 +222,42 @@ $('publish').onclick=()=>{
   $('summary').textContent=$('version').selectedOptions[0].text+' · Новых компаний — '+drafts.filter(publishable).length+' · Правок — '+edits.size+' · Останется в черновиках — '+drafts.filter(d=>!publishable(d)).length
   $('error').textContent=''
   dialog.showModal()
-  $('token').focus()
+  $('cancel').focus()
 }
 $('cancel').onclick=()=>dialog.close()
-dialog.onclose=()=>{$('token').value=''}
+
 dialog.oncancel=e=>{if(busy)e.preventDefault()}
 dialog.querySelector('form').onsubmit=async e=>{
   e.preventDefault()
   if(busy)return
   busy=true
-  const headers={Authorization:'Bearer '+$('token').value.trim(),'Content-Type':'application/json'}
-  $('token').value=''
   $('submit').disabled=$('cancel').disabled=true
   $('submit').textContent='Отправка…'
   $('error').textContent=''
-  const conflict='Файл уже изменён. Скопируйте свои правки и обновите страницу.'
   try{
-    const api=async options=>{
-      const response=await fetch(endpoint(),{headers,cache:'no-store',redirect:'error',...options})
-      if([409,422].includes(response.status))throw Error(conflict)
-      if(!response.ok)throw Error('GitHub ('+response.status+'). Проверьте токен и право записи.')
-      return response.json()
-    }
-    const publishingShared=shared&&drafts.some(publishable)
-    if(publishingShared&&(await api(version)).rev!==shared.rev)throw Error('Общие черновики изменились. Закройте окно и проверьте выбор после синхронизации.')
-    const current=await api({})
-    if(decode(current.content)!==source)throw Error(conflict)
-    const next=structuredClone(model)
-    for(const {index,key,value} of edits.values())next.companies[index][key]=value
-    let id=Math.max(...next.companies.map(c=>c.id))
-    for(const {name,cat,full,description,site} of drafts.filter(publishable)){
-      next.companies.push({id:++id,cat,name,full,description,site,logo:''})
-    }
-    const text=source.replace(format(model),()=>format(next))
-    await api({method:'PUT',body:JSON.stringify({
-      message:'Обновить карточки организаций в '+version,branch:'main',sha:current.sha,content:encode(text)
-    })})
-    source=text
-    model=next
-    drafts=drafts.filter(d=>!publishable(d))
+    const result=await api(version+'/publish',{
+      rev:shared.rev,publishedRev,
+      selected:drafts.filter(publishable).map(d=>d.uid),
+      edits:[...edits.values()].map(({index,key,value})=>({id:model.companies[index].id,key,value}))
+    })
+    const previous=new Map(model.companies.map(c=>[c.id,c]))
+    model.companies=result.companies.map(c=>({...previous.get(c.id),...c}))
+    publishedRev=result.publishedRev
+    shared=snapshot(result)
+    drafts=result.rows
     chosen.clear()
-    let warning=''
-    if(publishingShared){
-      try{await saveTeam()}catch(error){warning='Карточки отправлены на сайт, но остались в общих черновиках. '+error.message}
-    }
-    persist()
     edits.clear()
     draw()
     dialog.close()
-    if(warning)alert(warning)
-    $('status').textContent='Записано в GitHub. Дождитесь сборки сайта.'
+    $('status').textContent='Опубликовано'
   }catch(err){
-    $('error').textContent=err.message
+    $('error').textContent=({
+      403:'Проверьте закрытую ссылку.',
+      409:'Данные изменились. Скопируйте свои правки и обновите страницу.',
+      400:'Проверьте обязательные поля, категории и ссылки.',
+      422:'Название компании повторяется.',
+      413:'Слишком большой объём данных.'
+    })[err.status]||'Не удалось подтвердить публикацию. Проверьте витрину перед повторной отправкой.'
   }finally{
     busy=false
     $('submit').disabled=$('cancel').disabled=false

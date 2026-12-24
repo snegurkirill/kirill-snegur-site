@@ -22,7 +22,7 @@
 
 # Карта и её концепт: глобус догружает контуры суши (vendor/*.json) с того же сайта.
 /ocean-map/*
-  Content-Security-Policy: default-src 'none'; img-src 'self'; style-src 'self'; font-src 'self'; script-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'
+  Content-Security-Policy: default-src 'none'; img-src 'self'; style-src 'self'; font-src 'self'; script-src 'self'; connect-src 'self' https://ocean-table-sync-snegur.twinklingstoat16.chatgpt.site; base-uri 'none'; form-action 'none'; frame-ancestors 'none'
 
 /ocean-map-concept/*
-  Content-Security-Policy: default-src 'none'; img-src 'self'; style-src 'self'; font-src 'self'; script-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'
+  Content-Security-Policy: default-src 'none'; img-src 'self'; style-src 'self'; font-src 'self'; script-src 'self'; connect-src 'self' https://ocean-table-sync-snegur.twinklingstoat16.chatgpt.site; base-uri 'none'; form-action 'none'; frame-ancestors 'none'

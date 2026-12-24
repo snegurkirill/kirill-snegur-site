@@ -76,9 +76,19 @@ async function sync(){
         return
       }
       reconcile(remote)
+      if(remote.publishedRev!==publishedRev&&!edits.size){
+        const current=shared
+        const live=await readShowcase(version,model.companies)
+        if(shared===current&&!busy&&!edits.size&&!document.activeElement.closest('td')&&!document.querySelector('dialog[open]')){
+          model.companies=live.companies
+          publishedRev=live.publishedRev
+          draw()
+        }
+      }
     }
     if(!dirtyShared())$('status').textContent='Синхронизировано'
   }catch(e){if(shared===state)$('status').textContent='Нет синхронизации. Повторяем…'}
   finally{syncing=false;update()}
 }
 if(key)setInterval(sync,5000)
+window.addEventListener('hashchange',()=>{if(new URLSearchParams(location.hash.slice(1)).get('team')!==key)location.reload()})
