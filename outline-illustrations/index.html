@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#373737">
+  <title>Контурные иллюстрации · Техническая эстетика</title>
+  <link rel="icon" type="image/svg+xml" href="../instagram-cards/icon.svg">
+  <link rel="stylesheet" href="../styles.css">
+  <link rel="stylesheet" href="../instagram-cards/cards.css?v=4">
+  <link rel="stylesheet" href="outline.css">
+</head>
+<body>
+  <header>
+    <h1>техническая эстетика • дизайн-система</h1>
+    <div class="timeline" aria-label="Период" aria-disabled="true">
+      <span>прошлое</span><span aria-current="true">настоящее</span><span>будущее</span>
+    </div>
+    <h2>контурные иллюстрации</h2>
+  </header>
+  <main>
+    <aside class="patterns" aria-label="Выбор композиции">
+      <h2>Композиция</h2>
+      <div id="motifs"></div>
+      <div id="palettes" role="group" aria-label="Палитры"></div>
+      <button class="action" id="shuffle" title="Получить новый вариант композиции">
+        <svg viewBox="0 0 24 24"><path d="M3 6h2c5 0 8 12 13 12h3m-3-3 3 3-3 3M3 18h2c2 0 3-1.6 4.5-3.4M14.4 9C16 6.7 17 6 19 6h2m-3-3 3 3-3 3"/></svg>
+        Новый вариант
+      </button>
+    </aside>
+    <section class="workspace" aria-label="Превью">
+      <div id="sheet"><canvas id="art" aria-label="Контурная иллюстрация"></canvas></div>
+      <nav aria-label="Управление превью">
+        <div>
+          <button id="undo" aria-label="Отменить" title="Отменить (Ctrl / ⌘ Z)"><svg viewBox="0 0 24 24"><path d="M4 10h10a6 6 0 0 1 6 6v2M9 5l-5 5 5 5"/></svg></button>
+          <button id="redo" aria-label="Повторить" title="Повторить (Ctrl / ⌘ Shift Z)"><svg viewBox="0 0 24 24"><path d="M20 10H10a6 6 0 0 0-6 6v2M15 5l5 5-5 5"/></svg></button>
+        </div>
+        <div class="motion">
+          <button id="play" aria-label="Анимация" title="Воспроизвести или поставить на паузу (пробел)">
+            <svg viewBox="0 0 24 24"><path class="start" d="M6 3.5v17l14-8.5z"/><path class="stop" d="M5 4h5v16H5zM14 4h5v16h-5z"/></svg>
+            Анимация
+          </button>
+          <select aria-label="Скорость анимации" id="speed" title="Скорость анимации">
+            <option value="0.25">0,25×</option><option value="0.5">0,5×</option><option value="1">1×</option><option value="2">2×</option>
+          </select>
+        </div>
+        <div>
+          <div class="choice"><select aria-label="Формат листа" id="format" title="Формат листа"></select></div>
+          <button id="expand" aria-label="На весь экран" title="Развернуть или свернуть (Esc)">
+            <svg viewBox="0 0 24 24"><path d="M4 10V4h6m4 0h6v6m0 4v6h-6m-4 0H4v-6"/></svg>
+          </button>
+        </div>
+      </nav>
+    </section>
+    <aside class="settings" aria-label="Параметры иллюстрации">
+      <h2>Параметры
+        <button id="reset" title="Сбросить параметры" aria-label="Сбросить параметры">
+          <svg viewBox="0 0 24 24"><path d="M4 4v6h6M4 10a8 8 0 1 1 .8 6"/></svg>
+        </button>
+      </h2>
+      <div id="ranges"></div>
+      <div class="colors">
+        <label>Линии<span><input type="color" id="ink"><output for="ink"></output></span></label>
+        <button id="swap" title="Поменять цвета местами" aria-label="Поменять цвета местами">
+          <svg viewBox="0 0 24 24"><path d="M3 8h17l-4-4M21 16H4l4 4"/></svg>
+        </button>
+        <label>Фон<span><input type="color" id="paper"><output for="paper"></output></span></label>
+      </div>
+      <button class="action" id="export">
+        <svg viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5"/></svg>
+        Экспорт
+      </button>
+    </aside>
+  </main>
+  <dialog aria-labelledby="dialog-title">
+    <h2 id="dialog-title">Экспорт иллюстрации</h2>
+    <label>Файл<select id="type">
+      <option value="svg">SVG</option>
+      <option value="png">PNG</option>
+      <option value="webm">Видео WebM</option>
+    </select></label>
+    <label id="resolution">Длинная сторона<select id="size">
+      <option>1080</option><option selected>2160</option><option>4320</option>
+    </select></label>
+    <label id="alpha">Прозрачный фон<input type="checkbox" id="transparent"></label>
+    <p id="details"></p>
+    <div class="actions">
+      <button id="cancel">Отмена</button>
+      <button id="confirm">Скачать</button>
+    </div>
+  </dialog>
+  <div id="notice" role="status" popover="manual"></div>
+  <noscript>Для генерации иллюстраций включите JavaScript.</noscript>
+  <script type="module" src="editor.js"></script>
+</body>
+</html>
