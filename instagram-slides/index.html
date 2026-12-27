@@ -1,0 +1,149 @@
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#373737" />
+    <title>Слайд-студия · Instagram · Техническая эстетика</title>
+    <link rel="icon" type="image/svg+xml" href="../instagram-cards/icon.svg" />
+    <link rel="stylesheet" href="../styles.css" />
+    <link rel="stylesheet" href="../instagram-cards/cards.css?v=4" />
+    <link rel="stylesheet" href="./slides.css" />
+  </head>
+  <body>
+    <header>
+      <h1>техническая эстетика • дизайн-система</h1>
+      <div class="timeline" aria-label="Период" aria-disabled="true">
+        <span>прошлое</span><span aria-current="true">настоящее</span><span>будущее</span>
+      </div>
+      <div>instagram • слайд-студия</div>
+      <label class="project"
+        ><input id="name" aria-label="Название видео" value="Слайдер" maxlength="60" /><i data-icon="pen"></i
+      ></label>
+    </header>
+    <main>
+      <aside class="sources">
+        <h2>Фотографии</h2>
+        <div id="photos"></div>
+        <input type="file" id="file" accept="image/png,image/jpeg,image/webp,image/avif" hidden />
+        <p>Перетащите для сортировки · Нажмите для замены</p>
+        <button id="replaceAll" disabled><i data-icon="upload"></i>Заменить все</button>
+        <h2>Холст</h2>
+        <div class="row">
+          <label for="layout">Раскладка</label>
+          <div class="choice">
+            <select id="layout">
+              <option value="focus">Акцент в центре</option>
+              <option value="equal">Равный размер</option>
+            </select>
+          </div>
+        </div>
+        <div class="row">
+          <label for="hex">Фон</label>
+          <div class="color">
+            <input type="color" id="bg" aria-label="Выбрать цвет фона" value="#fdf1d5" /><input
+              id="hex"
+              maxlength="7"
+              aria-label="Код цвета"
+              value="#FDF1D5"
+              spellcheck="false"
+            />
+          </div>
+        </div>
+      </aside>
+      <section id="workspace" aria-label="Предпросмотр видео">
+        <canvas id="view" width="1080" height="1350" aria-label="Слайдер из трёх фотографий"></canvas>
+        <div class="scrub">
+          <time id="elapsed"></time
+          ><input
+            id="timeline"
+            aria-label="Позиция видео"
+            type="range"
+            min="0"
+            max="3000"
+            step="1"
+            value="0"
+          /><time id="total"></time>
+        </div>
+        <div class="transport">
+          <button id="loop" aria-pressed="true" title="Повтор"><i data-icon="loop"></i></button>
+          <button id="back" title="Предыдущий кадр"><i data-icon="back"></i></button>
+          <button id="play" title="Воспроизвести (пробел)" disabled><i data-icon="play"></i></button>
+          <button id="next" title="Следующий кадр"><i data-icon="next"></i></button>
+          <button id="full" title="Развернуть"><i data-icon="expand"></i></button>
+        </div>
+      </section>
+      <aside class="options">
+        <h2>Движение</h2>
+        <div class="row">
+          <label for="duration">Длительность перехода</label>
+          <div><input id="duration" type="number" min=".2" max="5" step=".1" value="1.0" /> с</div>
+        </div>
+        <input
+          type="range"
+          aria-label="Длительность перехода в секундах"
+          id="speed"
+          min=".2"
+          max="5"
+          step=".1"
+          value="1"
+        />
+        <div class="row">
+          <label for="curve">Кривая</label>
+          <div class="choice">
+            <svg
+              width="20"
+              height="18"
+              viewBox="0 0 20 18"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.7"
+              aria-hidden="true"
+            >
+              <path id="plot" d="M1 16 C17 16 3 2 19 2" /></svg
+            ><select id="curve">
+              <option value="preset">Expo In-Out</option>
+              <option value="expo">Expo (точная)</option>
+              <option value="sine">Sine In-Out</option>
+              <option value="linear">Линейная</option>
+            </select>
+          </div>
+        </div>
+        <div class="row">
+          Направление
+          <div id="direction" role="group" aria-label="Направление">
+            <button data-val="1" aria-pressed="true" title="Влево"><i data-icon="left"></i></button
+            ><button data-val="-1" aria-pressed="false" title="Вправо"><i data-icon="right"></i></button>
+          </div>
+        </div>
+        <h2>Видео</h2>
+        <div class="row">
+          <label for="size">Формат 4:5</label>
+          <div class="choice">
+            <select id="size">
+              <option value="720">720 × 900</option>
+              <option value="1080" selected>1080 × 1350</option>
+              <option value="1536">1536 × 1920</option>
+            </select>
+          </div>
+        </div>
+        <div class="row">
+          <label for="fps">Частота кадров</label>
+          <div class="choice">
+            <select id="fps">
+              <option value="30">30 кадр/с</option>
+              <option value="60" selected>60 кадр/с</option>
+            </select>
+          </div>
+        </div>
+        <button class="primary" id="export" disabled><i data-icon="download"></i>Экспорт видео</button>
+        <button id="reset" disabled><i data-icon="undo"></i>Сбросить</button>
+      </aside>
+    </main>
+    <dialog id="modal"><div id="modalContent"></div></dialog>
+    <div id="toast" role="status" hidden></div>
+    <script src="motion.js"></script>
+    <script src="export.js"></script>
+    <script src="app.js"></script>
+  </body>
+</html>
