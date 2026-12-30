@@ -1,0 +1,49 @@
+h1 {color:#c2c2c2}
+.timeline {color:#aaa;font-size:.875rem}
+.timeline > * {line-height:26px}
+
+.tool small {color:#ccc;font-size:.875rem;margin-left:.4em}
+.issues {background:white}
+.issues img {width:86%}
+.map {background:#0b2152}
+.map svg {width:100%}
+.pages {background:#ef9c73}
+.pages img {height:80%;box-shadow:0 6px 24px #501c113d}
+.pages img:first-child {transform:translateX(42%) rotate(9deg)}
+.pages img:last-child {transform:translateX(-42%) rotate(-7deg)}
+.mosaic {
+  background:#232323;
+  display:grid;
+  grid-template:repeat(2,1fr) / repeat(4,1fr);
+  gap:3px;
+  container-type:size;
+}
+.mosaic img {position:static;width:100%;height:100%;min-height:0;min-width:0;object-fit:cover}
+@media (hover:hover) and (prefers-reduced-motion:no-preference) {
+  .map svg {transition:transform .45s}
+  .tool:hover .map svg,.tool:hover .issues img {transform:scale(1.06)}
+  .tool:hover .pages img:first-child {transform:translateX(52%) rotate(5deg)}
+  .tool:hover .pages img:last-child {transform:translateX(-52%) rotate(-4deg)}
+  .tool:hover .mosaic img {transform:scale(.94)}
+}
+
+.reading {width:min(920px,100% - 28px);padding-bottom:48px}
+.reading h2,.archive h2 {text-align:center;font-size:clamp(1.75rem,4vw,2.75rem);letter-spacing:-.03em}
+.note {text-align:center;color:#ddd;margin:8px 0 28px;font-size:1rem}
+.reading article {
+  background:#f7f7f5;
+  color:#0d1228;
+  border-radius:12px;
+  padding:clamp(20px,6vw,80px);
+  font-size:clamp(1.0625rem,1.8vw,1.3125rem);
+  line-height:1.42;
+}
+.reading .lead {font:400 clamp(1.5rem,3.8vw,2.625rem)/1.08 "ONY Lavr",serif;letter-spacing:-.02em;color:#0a3486}
+.reading h3,.reading h4 {font-weight:400;line-height:1.12;letter-spacing:-.025em;margin:1.65em 0 .65em}
+.reading h3 {font-size:1.48em}
+.reading h4 {font-size:1.25em;color:#0a3486}
+.reading img {display:block;width:100%;border-radius:8px}
+.reading p + p,.reading img + p {margin-top:1em}
+.reading footer {border-top:1px solid #bec7d4;margin-top:2em;padding-top:1.2em;display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px}
+.reading article a {color:#004cbc}
+.reading .note a {color:inherit;text-decoration:underline;text-underline-offset:3px}

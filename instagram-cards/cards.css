@@ -124,7 +124,9 @@ h1 {transform:translateY(-2px);color:var(--muted);line-height:24px}
   width:min(330px,90vw);
 }
 .timeline > * {flex:1;line-height:22px}
-.timeline a:hover {background:#fff;text-decoration:underline}
+.timeline a {color:#bcbcbc;border-radius:16px}
+.timeline a:hover {color:#fff;background:#434343;text-decoration:none}
+.timeline a[aria-current]:hover {background:#fff;color:#000}
 .timeline a:focus-visible {outline-color:#fff}
 .timeline [aria-current] {background:var(--sheet);border-radius:16px;color:#000}
 #project,#name {position:relative;line-height:24px;min-height:24px}
