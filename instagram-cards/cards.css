@@ -123,7 +123,9 @@ h1 {transform:translateY(-2px);color:var(--muted);line-height:24px}
   user-select:none;
   width:min(330px,90vw);
 }
-.timeline span {flex:1;line-height:22px}
+.timeline > * {flex:1;line-height:22px}
+.timeline a:hover {background:#fff;text-decoration:underline}
+.timeline a:focus-visible {outline-color:#fff}
 .timeline [aria-current] {background:var(--sheet);border-radius:16px;color:#000}
 #project,#name {position:relative;line-height:24px;min-height:24px}
 #project {margin-top:2px}

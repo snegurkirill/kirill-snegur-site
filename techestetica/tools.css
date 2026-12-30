@@ -1,0 +1,76 @@
+h1 {color:#c2c2c2}
+.timeline {color:#aaa;font-size:.875rem}
+.timeline > * {line-height:26px}
+
+main {
+  width:min(1090px, max(880px, 122vh), 100% - 64px);
+  display:grid;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:clamp(20px,3.2vh,36px) 20px;
+  padding-bottom:40px;
+  scroll-margin-top:160px;
+}
+.tool {
+  display:block;
+  color:inherit;
+  font-size:clamp(1.125rem,1.48vw,1.375rem);
+  letter-spacing:-.02em;
+}
+.tool:hover {text-decoration:none}
+.tool:focus-visible {outline-color:white;outline-offset:6px}
+.preview {
+  position:relative;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  aspect-ratio:500/260;
+  overflow:hidden;
+  border-radius:12px;
+  margin-bottom:11px;
+  container-type:inline-size;
+}
+.preview > * {position:absolute}
+.cards {background:#bcc9e5}
+.cards > * {
+  width:29%;
+  aspect-ratio:3/4;
+  object-fit:cover;
+  box-shadow:0 2cqw 4cqw #0a122938,0 .2cqw .6cqw #0a122929;
+}
+.cards img:first-child {transform:translate(-66%,3%) rotate(-12deg)}
+.cards img:nth-child(2) {transform:translate(66%,3%) rotate(12deg)}
+.cover {
+  background:center / cover url("cathedral.webp");
+  padding:1.35cqw;
+  font-size:2.06cqw;
+  letter-spacing:-.025em;
+  line-height:.92;
+  transform:translateY(-3%);
+}
+.cover svg {position:absolute;width:14%;bottom:3.5%;left:4.7%}
+.viewfinder {background:#1b201d}
+.viewfinder > * {width:100%;height:100%;object-fit:cover}
+.slides {background:#fdf1d5}
+.slides img {height:59%;z-index:0}
+.slides img:first-child {transform:translateX(-104%)}
+.slides img:nth-child(2) {height:82%;z-index:1}
+.slides img:last-child {transform:translateX(104%)}
+.graphics {background:#2537ee}
+.graphics img {width:72%;transform:rotate(-22deg) scaleY(.67)}
+
+@media (hover:hover) and (prefers-reduced-motion:no-preference) {
+  .preview img {transition:transform .45s ease}
+  .tool:hover .cards img:first-child {transform:translate(-81%,4%) rotate(-16deg)}
+  .tool:hover .cards img:nth-child(2) {transform:translate(81%,4%) rotate(16deg)}
+  .tool:hover .viewfinder img {transform:scale(1.08)}
+  .slides img {transition:transform .65s cubic-bezier(.87,0,.13,1),z-index .65s}
+  .tool:hover .slides img:first-child {transform:translateX(104%)}
+  .tool:hover .slides img:nth-child(2) {transform:translateX(-75%) scale(.72);z-index:0}
+  .tool:hover .slides img:last-child {transform:scale(1.39);z-index:1}
+  .graphics img {transition-duration:.85s}
+  .tool:hover .graphics img {transform:rotate(-22deg) scaleY(.67) rotate(60deg)}
+}
+@media (max-width:760px) {
+  main {width:calc(100% - 32px);max-width:520px;grid-template-columns:1fr;gap:26px}
+  .preview {margin-bottom:9px}
+}
